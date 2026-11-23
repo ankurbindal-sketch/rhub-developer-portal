@@ -1339,6 +1339,18 @@ returns them today.
 
 %s## Contract""" % (payout_prerequisites_list(), transaction_matrix_table(),
                     UPI_ROUTE_SECTION)
+    # Validation cross-references: the source names "Local RAIL Validations" and
+    # "SWIFT RAIL Validations" in conditional-field descriptions but leaves them as plain
+    # text, so the reader has nowhere to go. Each is linked to its own page — LOCAL rail
+    # rules live on the currency validations page, SWIFT rail rules on the country
+    # validations page. Bare "SWIFT RAIL" / "LOCAL RAIL" mentions are descriptive context
+    # and are left as written.
+    conv = conv.replace(
+        'Local RAIL Validations',
+        '[Local RAIL Validations](/docs/validation/currency-validations)')
+    conv = conv.replace(
+        'SWIFT RAIL Validations',
+        '[SWIFT RAIL Validations](/docs/validation/country-validations)')
     doc_note = (':::note[Two different references]\n\n'
                 '`docReferenceNumber` carries the uploaded **KYC/KYB document** reference for '
                 'the payout. `sendClientTrxReference` carries the **invoice** reference for '
