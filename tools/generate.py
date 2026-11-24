@@ -3239,6 +3239,66 @@ payins received through it. RHUB has not documented settlement timing or balance
         # VA source cards are h3; directly under the page h1 that skips a level and
         # flattens the TOC, so they are promoted to h2.
         body = '\n'.join(head) + re.sub(r'^### ', '## ', VA.section_markdown(sec), flags=re.M)
+        if path == 'virtual-accounts/document-requirements.md':
+            # RHD026 and RHD030 are the same documents the Corporate questionnaire's own
+            # checklist names, worded differently in the source table. The page now uses
+            # the questionnaire's wording so the two read alike; the code remains the
+            # value clients match on.
+            body = body.replace(
+                '| RHD026 | Directors / Shareholders / UBO Registry Document | **YES** |',
+                '| RHD026 | Company Registry document showing List of Directors, '
+                'Shareholder(s), Ultimate Beneficial Owner(s) | **YES** |', 1)
+            body = body.replace(
+                '| RHD030 | Authorized Signatory List + ID copies | **YES** |',
+                '| RHD030 | Authorized Signatory list and their ID copies | **YES** |', 1)
+            # The remaining business rows are the same documents, abbreviated in the
+            # source table. The questionnaire's wording carries qualifiers the table
+            # dropped — the 90-day window, government-issued ID, direct and/or indirect
+            # ownership — so the page uses it. Codes and YES/NO flags unchanged.
+            for old_name, new_name in (
+                    # individual checklist
+                    ('Certified ID copy (Government Issued ID)',
+                     'Certified ID copy (Government Issued ID cards)'),
+                    ('Proof of Address (Utility Bill / Bank Statement, within 90 days)',
+                     'Proof of Address (Utility Bill or Bank statement issued within '
+                     '90 days)'),
+                    ('Memorandum & Articles of Association',
+                     'Memorandum and Articles of Association'),
+                    ('Proof of Trading Address',
+                     'Proof of Trading Address (Utility bill or bank statement issued '
+                     'within 90 days)'),
+                    ('ID copies of UBOs owning ≥10% of shares',
+                     'ID copies of UBOs who own more than 10% of shares, with direct '
+                     'and/or indirect ownership'),
+                    ("Proof of Beneficial Owners' Address",
+                     "Proof of Beneficial Owners' Address (Utility bill or bank statement "
+                     "issued within 90 days)"),
+                    ("Proof of all Directors' Identity",
+                     "Proof of all Directors' Identity (Government Issued ID cards)")):
+                body = body.replace('| %s | **YES** |' % old_name,
+                                    '| %s | **YES** |' % new_name, 1)
+            # The source referenced the questionnaire as a download without providing one.
+            # Both forms now live under static/documents/ and are linked from the row that
+            # names them, and from the "How to complete" note. Wording from the source and
+            # from the documents themselves is preserved.
+            body = body.replace(
+                '| RHD021 | Due Diligence Questionnaire — Individual | **YES** |',
+                '| RHD021 | Due Diligence Questionnaire — Individual '
+                '([download](/documents/RHUB-Due-Diligence-Questionnaire-Individual.docx)) '
+                '| **YES** |', 1)
+            body = body.replace(
+                '| RHD031 | Due Diligence Questionnaire — Corporate | **YES** |',
+                '| RHD031 | Due Diligence Questionnaire — Corporate '
+                '([download](/documents/RHUB-Due-Diligence-Questionnaire-Corporate.docx)) '
+                '| **YES** |', 1)
+            body = body.replace(
+                '**How to complete the Due Diligence Questionnaire (RHD021 / RHD031):** '
+                'Click the document name above to download the questionnaire,',
+                '**How to complete the Due Diligence Questionnaire (RHD021 / RHD031):** '
+                'Download the questionnaire for the customer type you are onboarding — '
+                '[Individual](/documents/RHUB-Due-Diligence-Questionnaire-Individual.docx) '
+                'or [Corporate](/documents/RHUB-Due-Diligence-Questionnaire-Corporate.docx) '
+                '— then fill it in completely,', 1)
         if path == 'virtual-accounts/upload-documents.md':
             # Documentation correction: the form-data parameter is documented as
             # documentType. Only the Form Data row changes — docTypeCode and docTypeName

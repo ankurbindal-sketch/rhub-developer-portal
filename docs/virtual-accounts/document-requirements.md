@@ -46,9 +46,9 @@ Base URLs for each environment are listed under
 
 | Code | Document | Mandatory? |
 |---|---|---|
-| RHD019 | Certified ID copy (Government Issued ID) | **YES** |
-| RHD020 | Proof of Address (Utility Bill / Bank Statement, within 90 days) | **YES** |
-| RHD021 | Due Diligence Questionnaire — Individual | **YES** |
+| RHD019 | Certified ID copy (Government Issued ID cards) | **YES** |
+| RHD020 | Proof of Address (Utility Bill or Bank statement issued within 90 days) | **YES** |
+| RHD021 | Due Diligence Questionnaire — Individual ([download](/documents/RHUB-Due-Diligence-Questionnaire-Individual.docx)) | **YES** |
 
 ## Business · 100002
 
@@ -56,18 +56,18 @@ Base URLs for each environment are listed under
 |---|---|---|
 | RHD024 | Business / Commercial License | **NO** |
 | RHD022 | Certificate of Incorporation | **YES** |
-| RHD023 | Memorandum & Articles of Association | **YES** |
-| RHD025 | Proof of Trading Address | **YES** |
-| RHD026 | Directors / Shareholders / UBO Registry Document | **YES** |
-| RHD027 | ID copies of UBOs owning ≥10% of shares | **YES** |
-| RHD028 | Proof of Beneficial Owners' Address | **YES** |
-| RHD029 | Proof of all Directors' Identity | **YES** |
-| RHD030 | Authorized Signatory List + ID copies | **YES** |
-| RHD031 | Due Diligence Questionnaire — Corporate | **YES** |
+| RHD023 | Memorandum and Articles of Association | **YES** |
+| RHD025 | Proof of Trading Address (Utility bill or bank statement issued within 90 days) | **YES** |
+| RHD026 | Company Registry document showing List of Directors, Shareholder(s), Ultimate Beneficial Owner(s) | **YES** |
+| RHD027 | ID copies of UBOs who own more than 10% of shares, with direct and/or indirect ownership | **YES** |
+| RHD028 | Proof of Beneficial Owners' Address (Utility bill or bank statement issued within 90 days) | **YES** |
+| RHD029 | Proof of all Directors' Identity (Government Issued ID cards) | **YES** |
+| RHD030 | Authorized Signatory list and their ID copies | **YES** |
+| RHD031 | Due Diligence Questionnaire — Corporate ([download](/documents/RHUB-Due-Diligence-Questionnaire-Corporate.docx)) | **YES** |
 
 :::info
 
-**How to complete the Due Diligence Questionnaire (RHD021 / RHD031):** Click the document name above to download the questionnaire, fill it in completely, get it **signed by an authorized representative**, then upload the signed copy via the Upload VA Document API (Section 06) using the matching `docTypeCode` — `RHD021` for Individual, `RHD031` for Corporate. Unsigned or incomplete questionnaires will be rejected during compliance review.
+**How to complete the Due Diligence Questionnaire (RHD021 / RHD031):** Download the questionnaire for the customer type you are onboarding — [Individual](/documents/RHUB-Due-Diligence-Questionnaire-Individual.docx) or [Corporate](/documents/RHUB-Due-Diligence-Questionnaire-Corporate.docx) — then fill it in completely, fill it in completely, get it **signed by an authorized representative**, then upload the signed copy via the Upload VA Document API (Section 06) using the matching `docTypeCode` — `RHD021` for Individual, `RHD031` for Corporate. Unsigned or incomplete questionnaires will be rejected during compliance review.
 
 :::
 
