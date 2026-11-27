@@ -1122,6 +1122,15 @@ on subsequent transactions.
 
 ## When to use this API
 
+:::warning[One registration per sender]
+
+A sender is registered once. Registering the same sender again — whether through this API or
+on the fly during a payout — is rejected, because duplicate records split a sender's history
+across several customers. Store the `customerCode` returned at registration and send it on
+every later transaction for that sender.
+
+:::
+
 Customer Registration is not a mandatory call before every payout, and it is **not** a
 prerequisite for a quotation — you can price a transaction first with a blank `customerCode`
 and resolve registration afterwards. Which path applies depends on whether RHUB already knows
@@ -1183,6 +1192,20 @@ For a UPI payout, set:
 
 All other mandatory C2C fields in the contract below continue to apply. UPI is
 documented for INR payouts only.
+
+"""
+
+ONE_REGISTRATION_NOTE = """:::warning[One registration per sender]
+
+On-the-fly registration (`isAutoRegistered: true`) is for senders RHUB does not already
+hold. Registering the same sender again is rejected: *"This customer is already registered.
+Please select the customer and then initiate the transaction"*.
+
+For a sender who already exists, send their `customerCode` with `isAutoRegistered: false`.
+Store the `customerCode` returned when a sender is first registered and reuse it on every
+later transaction for that sender — no repeat registration, no repeat documents.
+
+:::
 
 """
 
@@ -1361,6 +1384,14 @@ returns them today.
     # UPI receiver guidance sits with the receiver parameters it qualifies
     conv = conv.replace('## compliance Req Param',
                         UPI_RECEIVER_SECTION + '## compliance Req Param', 1)
+    # One-registration-per-sender rule, stated where isAutoRegistered is first used.
+    conv = conv.replace('## sender Req Param', ONE_REGISTRATION_NOTE + '## sender Req Param', 1)
+    # and again beside the registered-customer request, where customerCode is used
+    conv = conv.replace(
+        '## Registered Customer Request Details',
+        'Use this form of the request for a sender RHUB already holds: send their '
+        '`customerCode` with `isAutoRegistered: false`. The code is the one returned when '
+        'that sender was first registered.\n\n## Registered Customer Request Details', 1)
     # paymentMode already exists in the contract; only its description gains UPI
     conv = conv.replace(
         '| paymentMode | Alpha | 04 | M | The following modes that can be used for '
@@ -1587,6 +1618,16 @@ def build_payin_notification():
     body.append('')
     body.append(':::')
     body.append('')
+    body.append(':::note[Same endpoint as the payout statement]')
+    body.append('')
+    body.append('This path is the partner wallet statement: payins credit the wallet and '
+                'payouts debit it, so both appear in the same records. Filter with '
+                '`transactionType=100002` for VA payins, or see '
+                '[Payout Notification](/docs/transactions/payout-notification) for payout '
+                'records.')
+    body.append('')
+    body.append(':::')
+    body.append('')
     body.append('## Query Parameters')
     body.append('')
     body.append(table([(n, e, d) for n, e, d in PAYIN_QUERY_ROWS],
@@ -1780,6 +1821,16 @@ def build_payout_notification():
     body.append('Use this endpoint for a set of records across a wallet and date range. For '
                 'the details and state of one transaction you already have an id for, use '
                 '[Transaction Enquiry](/docs/transactions/transaction-enquiry).')
+    body.append('')
+    body.append(':::')
+    body.append('')
+    body.append(':::note[Same endpoint as the payin statement]')
+    body.append('')
+    body.append('This path is the partner wallet statement: payouts debit the wallet and '
+                'payins credit it, so both appear in the same records. Filter with '
+                '`transactionType=101442` for payouts, or see '
+                '[Payin Notification](/docs/virtual-accounts/payin-notification) for VA '
+                'payin records.')
     body.append('')
     body.append(':::')
     body.append('')

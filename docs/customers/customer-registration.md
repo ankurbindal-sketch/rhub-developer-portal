@@ -13,6 +13,15 @@ on subsequent transactions.
 
 ## When to use this API
 
+:::warning[One registration per sender]
+
+A sender is registered once. Registering the same sender again — whether through this API or
+on the fly during a payout — is rejected, because duplicate records split a sender's history
+across several customers. Store the `customerCode` returned at registration and send it on
+every later transaction for that sender.
+
+:::
+
 Customer Registration is not a mandatory call before every payout, and it is **not** a
 prerequisite for a quotation — you can price a transaction first with a blank `customerCode`
 and resolve registration afterwards. Which path applies depends on whether RHUB already knows
@@ -23,7 +32,7 @@ the customer.
 <div className="rhub-card">
 <span className="rhub-card__kicker">Existing customer</span>
 
-RHUB already holds the customer. Continue with the customer code you hold — at quotation and at payout. No further registration is needed.
+RHUB already holds the customer. Continue with the customer code you hold — at quotation and at payout. No further registration is needed, and registering the same sender again is rejected. Store the code returned at registration and reuse it for every later transaction by that sender.
 
 </div>
 
@@ -37,7 +46,7 @@ The customer is not yet known to RHUB and you want to register them as a separat
 <div className="rhub-card">
 <span className="rhub-card__kicker">New customer, registered on the fly</span>
 
-The customer is not yet known to RHUB and you want to register them as part of the payout. RHUB supports registration inside the Payout flow, governed by `isAutoRegistered` and the sender details the Payout contract defines. No separate Customer Registration call is needed.
+The customer is not yet known to RHUB and you want to register them as part of the payout. RHUB supports registration inside the Payout flow, governed by `isAutoRegistered` and the sender details the Payout contract defines. No separate Customer Registration call is needed. This path is for new senders only: once a sender exists, registering them again is rejected, and you send their `customerCode` instead.
 
 </div>
 

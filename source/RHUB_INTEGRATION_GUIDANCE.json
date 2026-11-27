@@ -9,7 +9,7 @@
       "id": "existing",
       "label": "Existing customer",
       "summary": "RHUB already holds the customer.",
-      "action": "Continue with the customer code you hold — at quotation and at payout. No further registration is needed."
+      "action": "Continue with the customer code you hold — at quotation and at payout. No further registration is needed, and registering the same sender again is rejected. Store the code returned at registration and reuse it for every later transaction by that sender."
     },
     {
       "id": "pre-register",
@@ -21,7 +21,7 @@
       "id": "on-the-fly",
       "label": "New customer, registered on the fly",
       "summary": "The customer is not yet known to RHUB and you want to register them as part of the payout.",
-      "action": "RHUB supports registration inside the Payout flow, governed by `isAutoRegistered` and the sender details the Payout contract defines. No separate Customer Registration call is needed."
+      "action": "RHUB supports registration inside the Payout flow, governed by `isAutoRegistered` and the sender details the Payout contract defines. No separate Customer Registration call is needed. This path is for new senders only: once a sender exists, registering them again is rejected, and you send their `customerCode` instead."
     }
   ],
   "customerNote": "Customer Registration is not a mandatory standalone call before every payout. Which of the three paths applies depends on whether the customer is already registered and how you choose to register new customers.",

@@ -16,6 +16,12 @@ Use this endpoint for a set of records across a wallet and date range. For the d
 
 :::
 
+:::note[Same endpoint as the payin statement]
+
+This path is the partner wallet statement: payouts debit the wallet and payins credit it, so both appear in the same records. Filter with `transactionType=101442` for payouts, or see [Payin Notification](/docs/virtual-accounts/payin-notification) for VA payin records.
+
+:::
+
 ## Payout Statement
 
 <div className="rhub-endpoint">

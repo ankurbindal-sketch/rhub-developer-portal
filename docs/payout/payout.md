@@ -150,6 +150,18 @@ This helps ensure all transactions adhere to legal and jurisdictional requiremen
 
 *Requirement legend: M = Mandatory · O = Optional · C = Conditional*
 
+:::warning[One registration per sender]
+
+On-the-fly registration (`isAutoRegistered: true`) is for senders RHUB does not already
+hold. Registering the same sender again is rejected: *"This customer is already registered.
+Please select the customer and then initiate the transaction"*.
+
+For a sender who already exists, send their `customerCode` with `isAutoRegistered: false`.
+Store the `customerCode` returned when a sender is first registered and reuse it on every
+later transaction for that sender — no repeat registration, no repeat documents.
+
+:::
+
 ## sender Req Param
 
 | Parameters | Input Type | Length | Requirement | Description |
@@ -424,6 +436,8 @@ Rest request details remain same as mentioned above.
 | customerCode | Numeric | 10 | M | The respective code recieved after successful Customer registration. eg: 1000002345 |
 
 *Requirement legend: M = Mandatory · O = Optional · C = Conditional*
+
+Use this form of the request for a sender RHUB already holds: send their `customerCode` with `isAutoRegistered: false`. The code is the one returned when that sender was first registered.
 
 ## Registered Customer Request Details
 

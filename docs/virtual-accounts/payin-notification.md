@@ -27,6 +27,12 @@ This is a `GET` statement query: you call it to retrieve transaction records. RH
 
 :::
 
+:::note[Same endpoint as the payout statement]
+
+This path is the partner wallet statement: payins credit the wallet and payouts debit it, so both appear in the same records. Filter with `transactionType=100002` for VA payins, or see [Payout Notification](/docs/transactions/payout-notification) for payout records.
+
+:::
+
 ## Query Parameters
 
 | Parameter | Example | Description |
