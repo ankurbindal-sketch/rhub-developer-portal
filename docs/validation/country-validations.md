@@ -22,6 +22,19 @@ RHUB's own wording for these rules is reproduced below, unchanged.
 
 :::
 
+:::note[Tax ID number is specified on the Payout page, not here]
+
+These tables qualify conditional fields per currency or country. The `taxIdNumber`
+requirement is not among them — the Payout contract states it separately, as *"Required
+for given payout countries"*, and names the countries in the field description:
+
+`ARG`, `THA`, `BRA`, `ECU`, `GTM`, `HND`, `KAZ`, `MEX`, `PER`, `CHL`, `PHL`, `JPN`, `URY`, `COL`, `CRI`, `RUS`, `BLR`, `PAK`
+
+The full list, with the source's wording and its relationship to `receiverIdType`, is on
+the [Payout page](/docs/payout/payout#tax-id-countries).
+
+:::
+
 [Receiver fields in the Payout API](/docs/payout/payout#receiver-req-param)
 
 :::note

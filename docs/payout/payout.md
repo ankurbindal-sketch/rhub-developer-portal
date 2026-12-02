@@ -290,6 +290,49 @@ their requirement status for other payout routes.
 
 :::
 
+### Tax ID number — payout countries {#tax-id-countries}
+
+`taxIdNumber` is **Conditional**. The Payout contract states it is *"Required for given
+payout countries"* and names them in the field description, in both the business-receiver
+and customer-receiver blocks above. The countries are listed here so they can be linked to
+from the validation pages.
+
+| Code | Country |
+|---|---|
+| `ARG` | Argentina |
+| `THA` | Thailand |
+| `BRA` | Brazil |
+| `ECU` | Ecuador |
+| `GTM` | Guatemala |
+| `HND` | Honduras |
+| `KAZ` | Kazakhstan |
+| `MEX` | Mexico |
+| `PER` | Peru |
+| `CHL` | Chile |
+| `PHL` | Philippines |
+| `JPN` | Japan |
+| `URY` | Uruguay |
+| `COL` | Colombia |
+| `CRI` | Costa Rica |
+| `RUS` | Russia |
+| `BLR` | Belarus |
+| `PAK` | Pakistan |
+
+*Codes are the source's own. Country names are ISO 3166 expansions added for readability.*
+
+:::note[Scope of this list]
+
+The source states the list as part of the `taxIdNumber` field description and does not say
+which rail it applies to. Other conditional fields in this contract do name a rail — for
+example `receiverMsisdn` is qualified *"In SWIFT RAIL required for given payout
+countries"* — so the absence here is reproduced as written rather than interpreted.
+
+This is a different requirement from `receiverIdType`, which the
+[currency validations](/docs/validation/currency-validations) require with the value
+`RHD010` for certain currencies. `taxIdNumber` and `receiverIdType` are separate fields.
+
+:::
+
 ## compliance Req Param
 
 | Parameters | Input Type | Length | Requirement | Description |

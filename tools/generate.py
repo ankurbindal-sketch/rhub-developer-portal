@@ -1231,6 +1231,99 @@ their requirement status for other payout routes.
 
 """
 
+# --------------------------------------------------------------------------
+# Tax ID number — payout countries
+#
+# The country list exists in the RHUB source only inside the `taxIdNumber` field
+# description on the Payout page, where it appears twice with identical wording: once in
+# the business-receiver block (B2B/C2B) and once in the customer-receiver block (B2C/C2C).
+# It is not reachable from the validation pages, so a reader browsing country or currency
+# requirements never sees it.
+#
+# TAX_ID_SOURCE_LIST is the source string verbatim. assert_tax_id_rows() fails the build
+# if it stops appearing exactly twice in the converted Payout contract, so the cross-
+# reference notes below cannot drift away from the contract they describe.
+#
+# The source gives codes only. Country names are ISO 3166 expansions added for
+# readability and are labelled as such on the page.
+TAX_ID_SOURCE_LIST = ('ARG, THA, BRA, ECU, GTM, HND, KAZ, MEX, PER, CHL, PHL, JPN, URY, '
+                      'COL, CRI, RUS, BLR, PAK')
+
+TAX_ID_COUNTRIES = [
+    ('ARG', 'Argentina'), ('THA', 'Thailand'), ('BRA', 'Brazil'),
+    ('ECU', 'Ecuador'), ('GTM', 'Guatemala'), ('HND', 'Honduras'),
+    ('KAZ', 'Kazakhstan'), ('MEX', 'Mexico'), ('PER', 'Peru'),
+    ('CHL', 'Chile'), ('PHL', 'Philippines'), ('JPN', 'Japan'),
+    ('URY', 'Uruguay'), ('COL', 'Colombia'), ('CRI', 'Costa Rica'),
+    ('RUS', 'Russia'), ('BLR', 'Belarus'), ('PAK', 'Pakistan'),
+]
+
+
+def assert_tax_id_rows(conv):
+    """Fail the build if the Payout contract no longer carries the tax ID country list.
+
+    Two occurrences are expected: the business-receiver and customer-receiver
+    `taxIdNumber` rows. If the source changes, the notes generated from
+    TAX_ID_COUNTRIES would silently misstate the contract, so stop instead.
+    """
+    found = conv.count(TAX_ID_SOURCE_LIST)
+    if found != 2:
+        raise SystemExit(
+            'taxIdNumber country list: expected 2 occurrences in the Payout contract, '
+            'found %d. TAX_ID_SOURCE_LIST in tools/generate.py is out of step with '
+            'PAYOUT-Api.md — reconcile before regenerating.' % found)
+
+
+def tax_id_country_table():
+    rows = ['| Code | Country |', '|---|---|']
+    rows += ['| `%s` | %s |' % (c, n) for c, n in TAX_ID_COUNTRIES]
+    return '\n'.join(rows)
+
+
+TAX_ID_PAYOUT_SECTION = """### Tax ID number — payout countries {#tax-id-countries}
+
+`taxIdNumber` is **Conditional**. The Payout contract states it is *"Required for given
+payout countries"* and names them in the field description, in both the business-receiver
+and customer-receiver blocks above. The countries are listed here so they can be linked to
+from the validation pages.
+
+%s
+
+*Codes are the source's own. Country names are ISO 3166 expansions added for readability.*
+
+:::note[Scope of this list]
+
+The source states the list as part of the `taxIdNumber` field description and does not say
+which rail it applies to. Other conditional fields in this contract do name a rail — for
+example `receiverMsisdn` is qualified *"In SWIFT RAIL required for given payout
+countries"* — so the absence here is reproduced as written rather than interpreted.
+
+This is a different requirement from `receiverIdType`, which the
+[currency validations](/docs/validation/currency-validations) require with the value
+`RHD010` for certain currencies. `taxIdNumber` and `receiverIdType` are separate fields.
+
+:::
+
+""" % tax_id_country_table()
+
+
+def tax_id_validation_note():
+    return """:::note[Tax ID number is specified on the Payout page, not here]
+
+These tables qualify conditional fields per currency or country. The `taxIdNumber`
+requirement is not among them — the Payout contract states it separately, as *"Required
+for given payout countries"*, and names the countries in the field description:
+
+%s
+
+The full list, with the source's wording and its relationship to `receiverIdType`, is on
+the [Payout page](/docs/payout/payout#tax-id-countries).
+
+:::
+
+""" % ', '.join('`%s`' % c for c, _ in TAX_ID_COUNTRIES)
+
+
 UPI_EXAMPLE_SECTION = """## UPI Payout — Request Example
 
 A working INR UPI request. Personal values are synthetic; field names, structure and
@@ -1381,9 +1474,13 @@ returns them today.
                 'omitted or sent blank. They are not interchangeable.\n\n:::\n\n')
     conv = conv.replace('## transactionInfo Req Param',
                         doc_note + '## transactionInfo Req Param', 1)
-    # UPI receiver guidance sits with the receiver parameters it qualifies
-    conv = conv.replace('## compliance Req Param',
-                        UPI_RECEIVER_SECTION + '## compliance Req Param', 1)
+    # UPI receiver guidance and the tax ID country list sit with the receiver
+    # parameters they qualify. The tax ID list carries the anchor the validation
+    # pages link to; the assert keeps it honest against the contract.
+    assert_tax_id_rows(conv)
+    conv = conv.replace(
+        '## compliance Req Param',
+        UPI_RECEIVER_SECTION + TAX_ID_PAYOUT_SECTION + '## compliance Req Param', 1)
     # One-registration-per-sender rule, stated where isAutoRegistered is first used.
     conv = conv.replace('## sender Req Param', ONE_REGISTRATION_NOTE + '## sender Req Param', 1)
     # and again beside the registered-customer request, where customerCode is used
@@ -2093,6 +2190,7 @@ correspondent. The source's own wording is reproduced below.
 
 :::
 
+{tax_id_validation_note()}
 {cur}
 
 ## Related
@@ -2133,6 +2231,7 @@ RHUB's own wording for these rules is reproduced below, unchanged.
 
 :::
 
+{tax_id_validation_note()}
 {ctry}
 
 ## Related
@@ -2951,6 +3050,40 @@ REGISTER = [
      'Sanitisation runs at generation time; unlisted audit pages keep the original values.',
      'Client-facing examples, sanitised.',
      'RESOLVED'),
+    ('R15', 'taxIdNumber country list not discoverable; rail scope unstated',
+     'docs/payout/payout.md, docs/validation/currency-validations.md, '
+     'docs/validation/country-validations.md',
+     'No marker. The list of payout countries requiring `taxIdNumber` existed only inside '
+     'the field description, duplicated in the business-receiver and customer-receiver '
+     'blocks: "Required for given payout countries. eg: ID64645YEY5 (ARG, THA, BRA, ECU, '
+     'GTM, HND, KAZ, MEX, PER, CHL, PHL, JPN, URY, COL, CRI, RUS, BLR, PAK)". Neither '
+     'validation page referenced it.',
+     'Discoverability defect found during audit. No source conflict: both occurrences are '
+     'identical and the commented 2-letter variant in the source maps 1:1 onto them.',
+     'The list is reproduced on the Payout page under an anchored heading and '
+     'cross-referenced from both validation pages. Generated from TAX_ID_COUNTRIES in '
+     'tools/generate.py; assert_tax_id_rows() fails the build if the two contract rows '
+     'stop matching TAX_ID_SOURCE_LIST.',
+     'Payout gained "Tax ID number — payout countries"; both validation pages gained a '
+     'note linking to it. Field rows, wording and requirement flags unchanged.',
+     'Client-facing section on Payout plus NOTE on both validation pages.',
+     'RESOLVED (presentation)'),
+    ('R16', 'taxIdNumber rail scope not stated in source',
+     'docs/payout/payout.md',
+     'The `taxIdNumber` description names payout countries but no rail. Comparable '
+     'conditional fields do name one — `receiverMsisdn` reads "In SWIFT RAIL required for '
+     'given payout countries Brazil-BRA, Philippines-PHL, China-CHN, Uganda-UGA, '
+     'Uruguay-URY, Colombia-COL, Mexico-MEX, Hong Kong-HKG, Malaysia-MYS". The two country '
+     'sets differ (18 vs 9) and neither is a subset of the other.',
+     'Not resolvable from the source. Inferring a rail would be an assumption about '
+     'validation behaviour.',
+     'Unresolved. Pending a Product answer on (a) which rail the taxIdNumber list applies '
+     'to and (b) whether the list is exhaustive, given it is phrased inside an "eg:" '
+     'string.',
+     'The absence is reproduced as written and stated plainly in a scope note rather than '
+     'interpreted. No rail asserted.',
+     'Client-facing NOTE on Payout stating the source does not say which rail applies.',
+     'OPEN — awaiting RHUB'),
     ('R14', 'Internal migration and audit warnings',
      'docs/appendix/*, tools/, COMPLETENESS_REPORT.md',
      'Audit trail wording: coverage tables, publication status, commented-source accounting.',

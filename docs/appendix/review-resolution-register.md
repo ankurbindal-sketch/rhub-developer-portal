@@ -30,6 +30,8 @@ Baseline audit: 175 occurrences, 14 unique issues, 12 on client-facing pages.
 | R15 | Authentication request example sent `scope` | **RESOLVED** |
 | R16 | Legacy HTTP/application error page in the client journey | **HIDDEN/LEGACY** |
 | R17 | Example payload data | **RESOLVED** |
+| R15 | taxIdNumber country list not discoverable; rail scope unstated | **RESOLVED (presentation)** |
+| R16 | taxIdNumber rail scope not stated in source | **OPEN — awaiting RHUB** |
 | R14 | Internal migration and audit warnings | **INTERNAL** |
 
 ## R1 — Access token transport
@@ -252,6 +254,32 @@ Baseline audit: 175 occurrences, 14 unique issues, 12 on client-facing pages.
 | Resolution | Synthetic identities (John/Jane Doe, Example Trading Ltd, example.com, REF/INV/CUS references) applied to code blocks and field-table sample values on listed pages, preserving type, length and format. |
 | Documentation change | Sanitisation runs at generation time; unlisted audit pages keep the original values. |
 | Final public treatment | Client-facing examples, sanitised. |
+
+## R15 — taxIdNumber country list not discoverable; rail scope unstated
+
+**Status:** RESOLVED (presentation)
+
+| | |
+|---|---|
+| Original page(s) | docs/payout/payout.md, docs/validation/currency-validations.md, docs/validation/country-validations.md |
+| Original wording | No marker. The list of payout countries requiring `taxIdNumber` existed only inside the field description, duplicated in the business-receiver and customer-receiver blocks: "Required for given payout countries. eg: ID64645YEY5 (ARG, THA, BRA, ECU, GTM, HND, KAZ, MEX, PER, CHL, PHL, JPN, URY, COL, CRI, RUS, BLR, PAK)". Neither validation page referenced it. |
+| Evidence / decision | Discoverability defect found during audit. No source conflict: both occurrences are identical and the commented 2-letter variant in the source maps 1:1 onto them. |
+| Resolution | The list is reproduced on the Payout page under an anchored heading and cross-referenced from both validation pages. Generated from TAX_ID_COUNTRIES in tools/generate.py; assert_tax_id_rows() fails the build if the two contract rows stop matching TAX_ID_SOURCE_LIST. |
+| Documentation change | Payout gained "Tax ID number — payout countries"; both validation pages gained a note linking to it. Field rows, wording and requirement flags unchanged. |
+| Final public treatment | Client-facing section on Payout plus NOTE on both validation pages. |
+
+## R16 — taxIdNumber rail scope not stated in source
+
+**Status:** OPEN — awaiting RHUB
+
+| | |
+|---|---|
+| Original page(s) | docs/payout/payout.md |
+| Original wording | The `taxIdNumber` description names payout countries but no rail. Comparable conditional fields do name one — `receiverMsisdn` reads "In SWIFT RAIL required for given payout countries Brazil-BRA, Philippines-PHL, China-CHN, Uganda-UGA, Uruguay-URY, Colombia-COL, Mexico-MEX, Hong Kong-HKG, Malaysia-MYS". The two country sets differ (18 vs 9) and neither is a subset of the other. |
+| Evidence / decision | Not resolvable from the source. Inferring a rail would be an assumption about validation behaviour. |
+| Resolution | Unresolved. Pending a Product answer on (a) which rail the taxIdNumber list applies to and (b) whether the list is exhaustive, given it is phrased inside an "eg:" string. |
+| Documentation change | The absence is reproduced as written and stated plainly in a scope note rather than interpreted. No rail asserted. |
+| Final public treatment | Client-facing NOTE on Payout stating the source does not say which rail applies. |
 
 ## R14 — Internal migration and audit warnings
 
