@@ -120,11 +120,15 @@
   --ifm-table-cell-padding: 0.62rem 0.85rem;
 
   --ifm-navbar-height: 4rem;
-  --ifm-navbar-background-color: var(--rhub-surface);
-  --ifm-navbar-shadow: inset 0 -1px 0 var(--rhub-hairline);
-  --ifm-navbar-link-color: var(--rhub-ink-2);
-  --ifm-navbar-link-hover-color: var(--rhub-ink);
-  --ifm-navbar-search-input-background-color: var(--rhub-surface-2);
+  --rhub-navbar-bg: #ec8404;
+  --rhub-navbar-ink: #1d2430;
+  --ifm-navbar-background-color: var(--rhub-navbar-bg);
+  --ifm-navbar-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.16);
+  --ifm-navbar-link-color: #1d2430;
+  --ifm-navbar-link-hover-color: #000000;
+  --ifm-navbar-search-input-background-color: rgba(255, 255, 255, 0.88);
+  --ifm-navbar-search-input-color: #1d2430;
+  --ifm-navbar-search-input-placeholder-color: #5b6472;
   --ifm-menu-color: var(--rhub-ink-2);
   --ifm-menu-color-background-active: transparent;
   --ifm-menu-color-background-hover: var(--rhub-surface-2);
@@ -178,8 +182,15 @@
   --ifm-background-surface-color: var(--rhub-surface);
   --ifm-heading-color: var(--rhub-ink);
   --ifm-font-color-base: var(--rhub-ink-2);
-  --ifm-navbar-background-color: var(--rhub-surface);
-  --ifm-navbar-search-input-background-color: var(--rhub-surface-2);
+  /* the navbar keeps the light-mode brand orange: it is a brand surface, not a
+     page surface, so it does not follow the theme's lightened accent token */
+  --rhub-navbar-bg: #ec8404;
+  --rhub-navbar-ink: #1d2430;
+  --ifm-navbar-link-color: #1d2430;
+  --ifm-navbar-link-hover-color: #000000;
+  --ifm-navbar-search-input-color: #1d2430;
+  --ifm-navbar-search-input-placeholder-color: #5b6472;
+  --ifm-navbar-search-input-background-color: rgba(255, 255, 255, 0.88);
   --ifm-table-head-background: var(--rhub-surface-2);
   --ifm-table-stripe-background: var(--rhub-surface-2);
   --ifm-code-background: var(--rhub-surface-2);
@@ -289,8 +300,29 @@ article h4 {
 /* 3. Navbar                                                                  */
 /* ========================================================================== */
 
+/* --- Brand-coloured top navigation ----------------------------------------
+ *
+ * The bar carries the brand orange. Link and title text is dark ink, not white:
+ * white on #ec8404 measures 2.67:1 and fails WCAG AA, while #1d2430 on the same
+ * orange measures 5.57:1 and passes. The orange is a light surface, so it takes
+ * dark text in both colour modes.
+ *
+ * The logo sits on a white plate because the supplied asset is an orange
+ * wordmark with grey "Hub" and a grey tagline: on orange the wordmark
+ * disappears. If a reversed (white) logo is ever supplied, drop
+ * .navbar__logo's background, padding and radius and it will sit flush.
+ */
 .navbar {
   padding-inline: var(--rhub-space-4);
+  background: var(--rhub-navbar-bg);
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.16);
+}
+
+.navbar__logo {
+  background: #ffffff;
+  padding: 5px 11px;
+  border-radius: 7px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
 }
 
 .navbar__inner {
@@ -320,9 +352,9 @@ article h4 {
   font-size: 0.94rem;
   font-weight: 600;
   letter-spacing: -0.01em;
-  color: var(--rhub-ink);
+  color: var(--rhub-navbar-ink);
   padding-left: var(--rhub-space-3);
-  border-left: 1px solid var(--rhub-hairline-strong);
+  border-left: 1px solid rgba(0, 0, 0, 0.22);
   line-height: 1.2;
 }
 
@@ -334,28 +366,36 @@ article h4 {
 }
 
 .navbar__link:hover {
-  background: var(--rhub-surface-2);
+  background: rgba(255, 255, 255, 0.3);
 }
 
 /* search field reads as part of the system rather than a stock control */
 .navbar .navbar__search-input {
   height: 2.25rem;
-  border: 1px solid var(--rhub-hairline);
+  border: 1px solid rgba(0, 0, 0, 0.16);
   border-radius: var(--rhub-radius-sm);
-  background-color: var(--rhub-surface-2);
+  background-color: rgba(255, 255, 255, 0.88);
+  color: #1d2430;
   font-size: 0.88rem;
   transition: border-color 0.15s ease, background 0.15s ease;
 }
 
 .navbar .navbar__search-input:focus {
-  border-color: var(--rhub-orange-edge);
-  background-color: var(--rhub-surface);
+  border-color: rgba(0, 0, 0, 0.4);
+  background-color: #ffffff;
   outline: none;
 }
 
+/* pinned, not --rhub-ink: that token inverts to near-white in dark mode, which
+   would put 2.67:1 text on the orange bar */
 .navbar__link--active {
-  color: var(--rhub-ink);
+  color: var(--rhub-navbar-ink);
   font-weight: 600;
+}
+
+.navbar .clean-btn,
+.navbar__toggle {
+  color: var(--rhub-navbar-ink);
 }
 
 .navbar__items--right > * {
