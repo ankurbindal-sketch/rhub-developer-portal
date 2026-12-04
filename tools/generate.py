@@ -251,6 +251,61 @@ def rec(src, portal_path, status, notes):
     MANIFEST.append((src, portal_path, status, notes))
 
 
+# --------------------------------------------------------------------------
+# API reference metadata
+#
+# The redesigned reference layout (three columns, method badges in the sidebar,
+# the right-hand code panel) is driven entirely by page frontmatter, and that
+# frontmatter is derived here rather than written by hand. docs/ is generated
+# output: anything hand-edited there is erased on the next run, so the layout
+# metadata has to come out of the same choke point as the pages themselves.
+#
+# Nothing is inferred. The method, the path and the environment URLs are read
+# back out of the endpoint block the page already carries, which rhubconv built
+# from the RHUB source. A page with no endpoint block is a guide and keeps the
+# ordinary two-column layout with its table of contents.
+METHOD_RE = re.compile(r'rhub-method rhub-method--[a-z]+">([A-Z]+)<')
+ENDPOINT_URL_RE = re.compile(r'rhub-endpoint__url">\{\'([^\']+)\'\}')
+ENV_RE = re.compile(r'rhub-endpoint__envname">([^<]+)</span><code>([^<]+)</code>')
+
+# Pages whose tables are too wide to survive a narrowed centre column. They
+# stay two-column: the content keeps the full width and the code panel is
+# dropped rather than squeezing a matrix into two thirds of the page.
+WIDE_CONTENT_PAGES = {
+    'validation/currency-validations.md',
+    'validation/country-validations.md',
+    'api-index.md',
+    'master-apis/index.md',
+    'errors/current-error-codes.md',
+    'errors/error-codes.md',
+    'errors/transaction-status-codes.md',
+}
+
+
+def api_metadata(relpath, body):
+    """Derive reference-layout frontmatter from the page's own endpoint block.
+
+    Returns the keys to merge into frontmatter. A page without an endpoint
+    block gets api_kind "guide" and nothing else, which leaves its layout
+    exactly as it is today.
+    """
+    method = METHOD_RE.search(body)
+    url = ENDPOINT_URL_RE.search(body)
+    if not (method and url):
+        return {'api_kind': 'guide'}
+    meta = {
+        'api_kind': 'reference',
+        'api_method': method.group(1),
+        'api_path': url.group(1),
+    }
+    envs = ENV_RE.findall(body)
+    for name, base in envs:
+        meta['api_env_%s' % name.strip().lower()] = base.strip()
+    if relpath in WIDE_CONTENT_PAGES:
+        meta['api_wide'] = True
+    return meta
+
+
 def write(relpath, front, body):
     path = os.path.join(DOCS, relpath)
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -259,6 +314,10 @@ def write(relpath, front, body):
         front['unlisted'] = True
     else:
         body = sanitise_examples(body)
+    front = dict(front)
+    front.update(api_metadata(relpath, body))
+    if relpath in WIDE_CONTENT_PAGES:
+        front['api_wide'] = True
     fm = ['---']
     for k, v in front.items():
         if v is None:
@@ -3815,6 +3874,39 @@ def build_api_index():
 # main
 # --------------------------------------------------------------------------
 
+SIDEBAR_METHOD_MAP = os.path.join(PORTAL, 'src', 'data', 'apiMethods.json')
+
+
+def write_sidebar_method_map():
+    """Write docId -> HTTP method for the sidebar badges.
+
+    The sidebar is hand-maintained in sidebars.js, and Docusaurus does not give
+    a sidebar item its page's frontmatter. Rather than duplicate 58 methods into
+    sidebars.js by hand, where they would drift away from the contract, the
+    badge data is generated here from the same pages and read by the swizzled
+    sidebar component. Methods come from the pages' endpoint blocks; none is
+    inferred, and a page without one simply gets no badge.
+    """
+    methods = {}
+    for relpath in PAGES:
+        if relpath in HIDDEN_FROM_PUBLIC_NAV:
+            continue
+        text = open(os.path.join(DOCS, relpath)).read()
+        head = text.split('---', 2)
+        if len(head) < 3:
+            continue
+        found = re.search(r'^api_method: "([A-Z]+)"$', head[1], re.M)
+        if not found:
+            continue
+        doc_id = re.sub(r'\.mdx?$', '', relpath)
+        methods[doc_id] = found.group(1)
+    os.makedirs(os.path.dirname(SIDEBAR_METHOD_MAP), exist_ok=True)
+    with open(SIDEBAR_METHOD_MAP, 'w') as fh:
+        json.dump(dict(sorted(methods.items())), fh, indent=2, sort_keys=True)
+        fh.write('\n')
+    print('sidebar method badges: %d' % len(methods))
+
+
 def main():
     if os.path.isdir(DOCS):
         shutil.rmtree(DOCS)
@@ -3844,6 +3936,8 @@ def main():
     build_review_register()
     build_api_index()
     build_source_notes(master_rows, wpt_rows, tpl_rows)
+
+    write_sidebar_method_map()
 
     covered = {m[0] for m in MANIFEST}
     supplemental = sorted(covered - set(FILES))
