@@ -1290,6 +1290,33 @@ their requirement status for other payout routes.
 
 """
 
+REGISTERED_SENDER_NOTE = """:::warning[The sender block is always complete]
+
+The table above lists `isAutoRegistered`, `declaration` and `customerCode`, and the
+source describes the request as needing "only a few key reference parameters". **That
+does not describe current behaviour.**
+
+Send every field in the `sender Req Param` tables above on every payout — for
+`sender.customer` and `sender.business` alike, whether `isAutoRegistered` is `true` or
+`false`. The flag does not change which fields you send:
+
+| `isAutoRegistered` | Sender block | `customerCode` |
+|---|---|---|
+| `true` | Complete | Not sent — the sender is registered on the fly from this block |
+| `false` | Complete, the same fields again | Sent, identifying the sender RHUB already holds |
+
+With `false`, `declaration` is also `false`, and `customerCode` is the code returned when
+that sender was first registered.
+
+RHUB confirmed this on 2026-12-04. The source wording above is reproduced unchanged and
+corrected here rather than edited; the decision is recorded as D13 in the
+[review resolution register](/docs/appendix/review-resolution-register).
+
+:::
+
+"""
+
+
 # --------------------------------------------------------------------------
 # Tax ID number — payout countries
 #
@@ -1542,12 +1569,16 @@ returns them today.
         UPI_RECEIVER_SECTION + TAX_ID_PAYOUT_SECTION + '## compliance Req Param', 1)
     # One-registration-per-sender rule, stated where isAutoRegistered is first used.
     conv = conv.replace('## sender Req Param', ONE_REGISTRATION_NOTE + '## sender Req Param', 1)
-    # and again beside the registered-customer request, where customerCode is used
+    # and again beside the registered-customer request, where customerCode is used.
+    #
+    # The table above this point lists three fields and the prose says "only a few key
+    # reference parameters are required". RHUB confirmed on 2026-12-04 (decision D13)
+    # that this is not current behaviour: a registered sender still sends the whole
+    # block. The source wording is left exactly as written, per the source-preservation
+    # rule, and corrected by the note below rather than edited in place.
     conv = conv.replace(
         '## Registered Customer Request Details',
-        'Use this form of the request for a sender RHUB already holds: send their '
-        '`customerCode` with `isAutoRegistered: false`. The code is the one returned when '
-        'that sender was first registered.\n\n## Registered Customer Request Details', 1)
+        REGISTERED_SENDER_NOTE + '## Registered Customer Request Details', 1)
     # paymentMode already exists in the contract; only its description gains UPI
     conv = conv.replace(
         '| paymentMode | Alpha | 04 | M | The following modes that can be used for '
