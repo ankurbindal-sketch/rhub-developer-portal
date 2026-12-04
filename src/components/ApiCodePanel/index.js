@@ -124,11 +124,19 @@ export default function ApiCodePanel({frontMatter}) {
           <pre className="rhub-panel__code">
             <code>{curl}</code>
           </pre>
-          <p className="rhub-panel__note">
-            Headers follow the convention documented under{' '}
-            <Link to="/docs/authentication/authentication">Authentication</Link>. Replace{' '}
-            <code>YOUR_ACCESS_TOKEN</code> with the token returned by the token request.
-          </p>
+          {isTokenEndpoint(frontMatter.api_path) ? (
+            <p className="rhub-panel__note">
+              Replace <code>YOUR_USERNAME</code> and <code>YOUR_PASSWORD</code> with the
+              credentials supplied during onboarding. The token returned here is what every
+              other endpoint sends in its <code>Authorization</code> header.
+            </p>
+          ) : (
+            <p className="rhub-panel__note">
+              Headers follow the convention documented under{' '}
+              <Link to="/docs/authentication/authentication">Authentication</Link>. Replace{' '}
+              <code>YOUR_ACCESS_TOKEN</code> with the token returned by the token request.
+            </p>
+          )}
         </div>
       )}
     </aside>
