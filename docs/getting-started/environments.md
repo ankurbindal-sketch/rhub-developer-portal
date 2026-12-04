@@ -2,7 +2,6 @@
 title: "API environments"
 sidebar_label: "API environments"
 description: "RHUB Sandbox and Production API base URLs and how authentication applies to both."
-api_kind: "guide"
 ---
 
 # API environments

@@ -2,7 +2,6 @@
 title: "VA responses and errors"
 sidebar_label: "Responses and errors"
 description: "The VA response envelope and its documented result codes."
-api_kind: "guide"
 ---
 
 # VA responses and errors

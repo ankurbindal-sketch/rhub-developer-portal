@@ -1,280 +1,268 @@
 {
- "documentTitle": "RHUB operational and integration guidance",
- "provider": "RHUB team",
- "receivedOn": "2026-08-12",
- "authoritative": true,
- "notes": "Operational guidance confirmed directly by the RHUB team. It explains how the documented API contracts are used together; it does not change any contract. Kept separate from RHUB_FULL_SOURCE_EXPORT.json so the original documentation export is never rewritten. Update this file and re-run tools/generate.py to refresh the guidance shown on the public pages.",
- "customerPaths": [
-  {
-   "id": "existing",
-   "label": "Existing customer",
-   "summary": "RHUB already holds the customer.",
-   "action": "Continue with the customer code you hold — at quotation and at payout. No further registration is needed, and registering the same sender again is rejected. Store the code returned at registration and reuse it for every later transaction by that sender."
-  },
-  {
-   "id": "pre-register",
-   "label": "New customer, registered before payout",
-   "summary": "The customer is not yet known to RHUB and you want to register them as a separate step.",
-   "action": "After the quotation, register the customer with the Customer Registration API and use the resulting customer code for the payout."
-  },
-  {
-   "id": "on-the-fly",
-   "label": "New customer, registered on the fly",
-   "summary": "The customer is not yet known to RHUB and you want to register them as part of the payout.",
-   "action": "RHUB supports registration inside the Payout flow, governed by `isAutoRegistered` and the sender details the Payout contract defines. No separate Customer Registration call is needed. This path is for new senders only: once a sender exists, registering them again is rejected, and you send their `customerCode` instead."
-  }
- ],
- "customerNote": "Customer Registration is not a mandatory standalone call before every payout. Which of the three paths applies depends on whether the customer is already registered and how you choose to register new customers.",
- "documentModel": [
-  {
-   "type": "KYC / KYB",
-   "purpose": "Customer verification — KYC for individual customers, KYB for business customers.",
-   "appliesTo": "All payout transaction types",
-   "requirement": "Mandatory for payout",
-   "payoutReference": "docReferenceNumber"
-  },
-  {
-   "type": "Invoice",
-   "purpose": "Supporting document for business-related transactions.",
-   "appliesTo": "B2B, B2C, C2B",
-   "requirement": "Mandatory for B2B, B2C and C2B payout processing. Not applicable as an invoice requirement to C2C.",
-   "payoutReference": "sendClientTrxReference"
-  }
- ],
- "transactionMatrix": [
-  {
-   "type": "B2B",
-   "sender": "Business",
-   "receiver": "Business",
-   "kyc": "Required",
-   "invoice": "Required"
-  },
-  {
-   "type": "B2C",
-   "sender": "Business",
-   "receiver": "Individual",
-   "kyc": "Required",
-   "invoice": "Required"
-  },
-  {
-   "type": "C2B",
-   "sender": "Individual",
-   "receiver": "Business",
-   "kyc": "Required",
-   "invoice": "Required"
-  },
-  {
-   "type": "C2C",
-   "sender": "Individual",
-   "receiver": "Individual",
-   "kyc": "Required",
-   "invoice": "Not applicable as an invoice requirement"
-  }
- ],
- "payoutPrerequisites": [
-  "Authenticate and obtain an access token.",
-  "Obtain a quotation. The customer does not need to be registered first: pass an existing `customerCode`, or send it blank.",
-  "Upload the required KYC/KYB documentation and keep the `docReferenceNumber`. For B2B, B2C and C2B, upload the required invoice documentation and use the applicable `sendClientTrxReference`.",
-  "Resolve customer registration: use the customer code you already hold, register through the Customer Registration API, or use on-the-fly registration in this request.",
-  "Obtain the beneficiary bank information from the Bank List API where the route requires it.",
-  "Fetch the master and reference values required by the selected transaction type, route and payout payload — only the ones you need.",
-  "Submit the Payout request."
- ],
- "openQuestions": [],
- "masterCrossLinks": [
-  {
-   "field": "businessType",
-   "master": "Business Type",
-   "slug": "business-type"
-  },
-  {
-   "field": "business RegistrationType",
-   "master": "Business Registration Type",
-   "slug": "business-registration-type"
-  },
-  {
-   "field": "senderIdType",
-   "master": "Document ID Type",
-   "slug": "document-id-type"
-  },
-  {
-   "field": "senderOccupation",
-   "master": "Occupation",
-   "slug": "occupation"
-  },
-  {
-   "field": "natureOfBusinessCode",
-   "master": "Nature of Business",
-   "slug": "nature-of-business"
-  },
-  {
-   "field": "legalStatusCode",
-   "master": "Customer Legal Status",
-   "slug": "customer-legal-status"
-  },
-  {
-   "field": "bank-related fields",
-   "master": "Bank List",
-   "slug": "bank-list"
-  }
- ],
- "fieldNaming": {
-  "invoiceReference": "sendClientTrxReference",
-  "kycReference": "docReferenceNumber",
-  "note": "The Payout request field table renders the invoice reference across two lines because the source cell contains a line break (sendClient<br />TrxReference). The field identifier is sendClientTrxReference, as the Payout request example writes it. The contract table is reproduced unchanged; prose and guidance use the identifier."
- },
- "decisions": {
-  "receivedOn": "2026-08-17",
+  "documentTitle": "RHUB operational and integration guidance",
   "provider": "RHUB team",
-  "tokenTransport": {
-   "id": "D1",
-   "rule": "Subsequent API calls carry the access token in the Authorization header as `Authorization: Bearer <access_token>`.",
-   "resolves": "R1"
+  "receivedOn": "2026-08-12",
+  "authoritative": true,
+  "notes": "Operational guidance confirmed directly by the RHUB team. It explains how the documented API contracts are used together; it does not change any contract. Kept separate from RHUB_FULL_SOURCE_EXPORT.json so the original documentation export is never rewritten. Update this file and re-run tools/generate.py to refresh the guidance shown on the public pages.",
+  "customerPaths": [
+    {
+      "id": "existing",
+      "label": "Existing customer",
+      "summary": "RHUB already holds the customer.",
+      "action": "Continue with the customer code you hold — at quotation and at payout. No further registration is needed, and registering the same sender again is rejected. Store the code returned at registration and reuse it for every later transaction by that sender."
+    },
+    {
+      "id": "pre-register",
+      "label": "New customer, registered before payout",
+      "summary": "The customer is not yet known to RHUB and you want to register them as a separate step.",
+      "action": "After the quotation, register the customer with the Customer Registration API and use the resulting customer code for the payout."
+    },
+    {
+      "id": "on-the-fly",
+      "label": "New customer, registered on the fly",
+      "summary": "The customer is not yet known to RHUB and you want to register them as part of the payout.",
+      "action": "RHUB supports registration inside the Payout flow, governed by `isAutoRegistered` and the sender details the Payout contract defines. No separate Customer Registration call is needed. This path is for new senders only: once a sender exists, registering them again is rejected, and you send their `customerCode` instead."
+    }
+  ],
+  "customerNote": "Customer Registration is not a mandatory standalone call before every payout. Which of the three paths applies depends on whether the customer is already registered and how you choose to register new customers.",
+  "documentModel": [
+    {
+      "type": "KYC / KYB",
+      "purpose": "Customer verification — KYC for individual customers, KYB for business customers.",
+      "appliesTo": "All payout transaction types",
+      "requirement": "Mandatory for payout",
+      "payoutReference": "docReferenceNumber"
+    },
+    {
+      "type": "Invoice",
+      "purpose": "Supporting document for business-related transactions.",
+      "appliesTo": "B2B, B2C, C2B",
+      "requirement": "Mandatory for B2B, B2C and C2B payout processing. Not applicable as an invoice requirement to C2C.",
+      "payoutReference": "sendClientTrxReference"
+    }
+  ],
+  "transactionMatrix": [
+    {
+      "type": "B2B",
+      "sender": "Business",
+      "receiver": "Business",
+      "kyc": "Required",
+      "invoice": "Required"
+    },
+    {
+      "type": "B2C",
+      "sender": "Business",
+      "receiver": "Individual",
+      "kyc": "Required",
+      "invoice": "Required"
+    },
+    {
+      "type": "C2B",
+      "sender": "Individual",
+      "receiver": "Business",
+      "kyc": "Required",
+      "invoice": "Required"
+    },
+    {
+      "type": "C2C",
+      "sender": "Individual",
+      "receiver": "Individual",
+      "kyc": "Required",
+      "invoice": "Not applicable as an invoice requirement"
+    }
+  ],
+  "payoutPrerequisites": [
+    "Authenticate and obtain an access token.",
+    "Obtain a quotation. The customer does not need to be registered first: pass an existing `customerCode`, or send it blank.",
+    "Upload the required KYC/KYB documentation and keep the `docReferenceNumber`. For B2B, B2C and C2B, upload the required invoice documentation and use the applicable `sendClientTrxReference`.",
+    "Resolve customer registration: use the customer code you already hold, register through the Customer Registration API, or use on-the-fly registration in this request.",
+    "Obtain the beneficiary bank information from the Bank List API where the route requires it.",
+    "Fetch the master and reference values required by the selected transaction type, route and payout payload — only the ones you need.",
+    "Submit the Payout request."
+  ],
+  "openQuestions": [],
+  "masterCrossLinks": [
+    {
+      "field": "businessType",
+      "master": "Business Type",
+      "slug": "business-type"
+    },
+    {
+      "field": "business RegistrationType",
+      "master": "Business Registration Type",
+      "slug": "business-registration-type"
+    },
+    {
+      "field": "senderIdType",
+      "master": "Document ID Type",
+      "slug": "document-id-type"
+    },
+    {
+      "field": "senderOccupation",
+      "master": "Occupation",
+      "slug": "occupation"
+    },
+    {
+      "field": "natureOfBusinessCode",
+      "master": "Nature of Business",
+      "slug": "nature-of-business"
+    },
+    {
+      "field": "legalStatusCode",
+      "master": "Customer Legal Status",
+      "slug": "customer-legal-status"
+    },
+    {
+      "field": "bank-related fields",
+      "master": "Bank List",
+      "slug": "bank-list"
+    }
+  ],
+  "fieldNaming": {
+    "invoiceReference": "sendClientTrxReference",
+    "kycReference": "docReferenceNumber",
+    "note": "The Payout request field table renders the invoice reference across two lines because the source cell contains a line break (sendClient<br />TrxReference). The field identifier is sendClientTrxReference, as the Payout request example writes it. The contract table is reproduced unchanged; prose and guidance use the identifier."
   },
-  "environments": {
-   "id": "D2",
-   "sandboxBaseUrl": "https://sandbox-client.remittanceshub.com:8030",
-   "rule": "Sandbox is the only environment RHUB has confirmed. No UAT or production base URL is established. Endpoint paths written as http://host/... in the contracts use `host` as a placeholder for the environment base URL.",
-   "resolves": "R3"
+  "decisions": {
+    "receivedOn": "2026-08-17",
+    "provider": "RHUB team",
+    "tokenTransport": {
+      "id": "D1",
+      "rule": "Subsequent API calls carry the access token in the Authorization header as `Authorization: Bearer <access_token>`.",
+      "resolves": "R1"
+    },
+    "environments": {
+      "id": "D2",
+      "sandboxBaseUrl": "https://sandbox-client.remittanceshub.com:8030",
+      "rule": "Sandbox is the only environment RHUB has confirmed. No UAT or production base URL is established. Endpoint paths written as http://host/... in the contracts use `host` as a placeholder for the environment base URL.",
+      "resolves": "R3"
+    },
+    "scope": {
+      "id": "D3",
+      "rule": "`scope` belongs to the Authentication response. Clients do not need to send it on the token request, even though the historical request example includes scope=read%20write.",
+      "resolves": "R2"
+    },
+    "payoutFieldName": {
+      "id": "D4",
+      "rule": "The Payout request field is `sendClientTrxReference`. This spelling is the contract.",
+      "resolves": "R5"
+    },
+    "errorMessageSpelling": {
+      "id": "D5",
+      "rule": "Some current validation messages refer to the field as `sendClientTxnReference`. That is the wording the system returns today and is reproduced unchanged. A backend correction is planned separately.",
+      "resolves": "R5"
+    },
+    "c2cTrxReference": {
+      "id": "D6",
+      "rule": "For C2C payouts `sendClientTrxReference` is not required: it may be omitted or sent blank. For B2B, B2C and C2B invoice documentation is mandatory and the field carries the invoice reference.",
+      "note": "The recovered contract table marks the field Mandatory at transactionInfo level. The table is reproduced unchanged; this newer RHUB rule governs client behaviour.",
+      "resolves": "R4"
+    },
+    "walletNotFound": {
+      "id": "D7",
+      "rule": "The 'Wallet Not Found' entry has no resultCode. This is known current API behaviour, published as 'Not provided'.",
+      "resolves": "R6"
+    },
+    "codeNamespaces": {
+      "id": "D8",
+      "rule": "HTTP status codes and RHUB resultCode values are separate namespaces. The same numeral may appear in both; that is not a conflict. resultCode is an error category, not a unique key per validation condition; resultDescription carries the specific reason.",
+      "resolves": "R7"
+    },
+    "statusLifecycle": {
+      "id": "D9",
+      "rule": "RHUB is not publishing a formal transaction-status transition lifecycle in Developer Portal 1.0. Status values and meanings are documented; transitions, timing and terminality are deliberately out of scope.",
+      "resolves": "R8"
+    },
+    "diagrams": {
+      "id": "D10",
+      "rule": "The original bank and wallet payout flow images are unavailable and will not be reconstructed. New Developer Portal visuals may be created only for flows established by authoritative material, and must not be presented as the missing originals.",
+      "resolves": "R9"
+    }
   },
-  "scope": {
-   "id": "D3",
-   "rule": "`scope` belongs to the Authentication response. Clients do not need to send it on the token request, even though the historical request example includes scope=read%20write.",
-   "resolves": "R2"
+  "resolvedQuestions": [
+    {
+      "id": "c2c-trx-reference",
+      "question": "Expected C2C value/usage for the Mandatory sendClientTrxReference field.",
+      "resolvedBy": "RHUB decision D6 (2026-08-17)",
+      "resolution": "Not required for C2C: omit the parameter or send it blank. Required for B2B, B2C and C2B."
+    }
+  ],
+  "integrationSequence": {
+    "id": "D11",
+    "receivedOn": "2026-08-17",
+    "note": "Authoritative RHUB integration sequence. Supersedes the earlier ordering, which placed customer status and KYC/KYB before Quotation.",
+    "steps": [
+      {
+        "n": 1,
+        "name": "Authentication",
+        "kind": "Core transaction API",
+        "summary": "Obtain the access token; send it as `Authorization: Bearer <access_token>` on every later call."
+      },
+      {
+        "n": 2,
+        "name": "Quotation",
+        "kind": "Core transaction API",
+        "summary": "Price the transaction. The customer does not need to be registered first: pass an existing `customerCode`, or send it blank."
+      },
+      {
+        "n": 3,
+        "name": "Document Upload",
+        "kind": "Preparation",
+        "summary": "Upload the KYC/KYB documentation payout requires, and invoice documentation for B2B, B2C and C2B."
+      },
+      {
+        "n": 4,
+        "name": "Customer registration decision",
+        "kind": "Conditional / decision",
+        "summary": "Existing customer: continue with the customer code you hold. New customer: register through the Customer Registration API, or register on the fly during Payout."
+      },
+      {
+        "n": 5,
+        "name": "Bank List",
+        "kind": "Preparation / reference",
+        "summary": "Fetch the beneficiary bank information the payout route requires."
+      },
+      {
+        "n": 6,
+        "name": "Master / reference data",
+        "kind": "Preparation / reference",
+        "summary": "Fetch the master and reference values required by the selected transaction type, route and payout payload."
+      },
+      {
+        "n": 7,
+        "name": "Payout",
+        "kind": "Core transaction API",
+        "summary": "Submit the payout request using the applicable route, including the INR UPI route where supported."
+      },
+      {
+        "n": 8,
+        "name": "Transaction Enquiry",
+        "kind": "Core transaction API",
+        "summary": "Retrieve the state of the transaction."
+      },
+      {
+        "n": 9,
+        "name": "Balance",
+        "kind": "Final / supporting",
+        "summary": "The final API in the documented sequence; may be used to retrieve the current balance."
+      }
+    ]
   },
-  "payoutFieldName": {
-   "id": "D4",
-   "rule": "The Payout request field is `sendClientTrxReference`. This spelling is the contract.",
-   "resolves": "R5"
-  },
-  "errorMessageSpelling": {
-   "id": "D5",
-   "rule": "Some current validation messages refer to the field as `sendClientTxnReference`. That is the wording the system returns today and is reproduced unchanged. A backend correction is planned separately.",
-   "resolves": "R5"
-  },
-  "c2cTrxReference": {
-   "id": "D6",
-   "rule": "For C2C payouts `sendClientTrxReference` is not required: it may be omitted or sent blank. For B2B, B2C and C2B invoice documentation is mandatory and the field carries the invoice reference.",
-   "note": "The recovered contract table marks the field Mandatory at transactionInfo level. The table is reproduced unchanged; this newer RHUB rule governs client behaviour.",
-   "resolves": "R4"
-  },
-  "walletNotFound": {
-   "id": "D7",
-   "rule": "The 'Wallet Not Found' entry has no resultCode. This is known current API behaviour, published as 'Not provided'.",
-   "resolves": "R6"
-  },
-  "codeNamespaces": {
-   "id": "D8",
-   "rule": "HTTP status codes and RHUB resultCode values are separate namespaces. The same numeral may appear in both; that is not a conflict. resultCode is an error category, not a unique key per validation condition; resultDescription carries the specific reason.",
-   "resolves": "R7"
-  },
-  "statusLifecycle": {
-   "id": "D9",
-   "rule": "RHUB is not publishing a formal transaction-status transition lifecycle in Developer Portal 1.0. Status values and meanings are documented; transitions, timing and terminality are deliberately out of scope.",
-   "resolves": "R8"
-  },
-  "diagrams": {
-   "id": "D10",
-   "rule": "The original bank and wallet payout flow images are unavailable and will not be reconstructed. New Developer Portal visuals may be created only for flows established by authoritative material, and must not be presented as the missing originals.",
-   "resolves": "R9"
-  },
-  "registeredSenderBlock": {
-   "id": "D13",
-   "receivedOn": "2026-12-04",
-   "rule": "The sender block is always complete. Every field in the sender Req Param tables is sent on every payout, for `sender.customer` and `sender.business` alike, whether `isAutoRegistered` is true or false. `isAutoRegistered` does not change which fields are sent: with true the sender is registered on the fly from that block; with false the same block is sent again and `customerCode` identifies the sender RHUB already holds, with `declaration` also false. The contract's \"Registered Customer Request\" table lists only `isAutoRegistered`, `declaration` and `customerCode`, and its wording \"Instead of providing complete sender details again, only a few key reference parameters are required\" does not describe current behaviour.",
-   "resolves": "Registered Customer Request section of PAYOUT-Api.md"
-  },
-  "requestDateFormat": {
-   "id": "D14",
-   "receivedOn": "2026-12-04",
-   "rule": "`requestDate` is `dd-mm-yyyy`, as the Payout field table states. RHUB has confirmed this against a sample payload circulated in yyyy-mm-dd form; the contract and the documented examples are correct and are left unchanged.",
-   "resolves": "requestDate format query raised during client integration"
+  "quotationCustomerBehaviour": {
+    "id": "D12",
+    "receivedOn": "2026-08-17",
+    "rule": "A quotation can be requested before the customer is registered.",
+    "registeredCustomer": {
+      "field": "customerCode",
+      "value": "existing RHUB customer code",
+      "example": "1000008989"
+    },
+    "unregisteredCustomer": {
+      "field": "customerCode",
+      "value": "empty string",
+      "example": ""
+    },
+    "registrationTiming": "Customer registration may be completed after Quotation and before or during Payout — either through the Customer Registration API or through on-the-fly registration in the Payout request.",
+    "contractNote": "The Quotation contract already marks `customerCode` Optional. That flag is unchanged."
   }
- },
- "resolvedQuestions": [
-  {
-   "id": "c2c-trx-reference",
-   "question": "Expected C2C value/usage for the Mandatory sendClientTrxReference field.",
-   "resolvedBy": "RHUB decision D6 (2026-08-17)",
-   "resolution": "Not required for C2C: omit the parameter or send it blank. Required for B2B, B2C and C2B."
-  }
- ],
- "integrationSequence": {
-  "id": "D11",
-  "receivedOn": "2026-08-17",
-  "note": "Authoritative RHUB integration sequence. Supersedes the earlier ordering, which placed customer status and KYC/KYB before Quotation.",
-  "steps": [
-   {
-    "n": 1,
-    "name": "Authentication",
-    "kind": "Core transaction API",
-    "summary": "Obtain the access token; send it as `Authorization: Bearer <access_token>` on every later call."
-   },
-   {
-    "n": 2,
-    "name": "Quotation",
-    "kind": "Core transaction API",
-    "summary": "Price the transaction. The customer does not need to be registered first: pass an existing `customerCode`, or send it blank."
-   },
-   {
-    "n": 3,
-    "name": "Document Upload",
-    "kind": "Preparation",
-    "summary": "Upload the KYC/KYB documentation payout requires, and invoice documentation for B2B, B2C and C2B."
-   },
-   {
-    "n": 4,
-    "name": "Customer registration decision",
-    "kind": "Conditional / decision",
-    "summary": "Existing customer: continue with the customer code you hold. New customer: register through the Customer Registration API, or register on the fly during Payout."
-   },
-   {
-    "n": 5,
-    "name": "Bank List",
-    "kind": "Preparation / reference",
-    "summary": "Fetch the beneficiary bank information the payout route requires."
-   },
-   {
-    "n": 6,
-    "name": "Master / reference data",
-    "kind": "Preparation / reference",
-    "summary": "Fetch the master and reference values required by the selected transaction type, route and payout payload."
-   },
-   {
-    "n": 7,
-    "name": "Payout",
-    "kind": "Core transaction API",
-    "summary": "Submit the payout request using the applicable route, including the INR UPI route where supported."
-   },
-   {
-    "n": 8,
-    "name": "Transaction Enquiry",
-    "kind": "Core transaction API",
-    "summary": "Retrieve the state of the transaction."
-   },
-   {
-    "n": 9,
-    "name": "Balance",
-    "kind": "Final / supporting",
-    "summary": "The final API in the documented sequence; may be used to retrieve the current balance."
-   }
-  ]
- },
- "quotationCustomerBehaviour": {
-  "id": "D12",
-  "receivedOn": "2026-08-17",
-  "rule": "A quotation can be requested before the customer is registered.",
-  "registeredCustomer": {
-   "field": "customerCode",
-   "value": "existing RHUB customer code",
-   "example": "1000008989"
-  },
-  "unregisteredCustomer": {
-   "field": "customerCode",
-   "value": "empty string",
-   "example": ""
-  },
-  "registrationTiming": "Customer registration may be completed after Quotation and before or during Payout — either through the Customer Registration API or through on-the-fly registration in the Payout request.",
-  "contractNote": "The Quotation contract already marks `customerCode` Optional. That flag is unchanged."
- }
 }

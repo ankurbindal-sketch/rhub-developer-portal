@@ -2,8 +2,6 @@
 title: "Current API error codes"
 sidebar_label: "Current API error codes"
 description: "Current RHUB API error-handling reference: resultCode classes and resultDescription values, supplied by the RHUB team."
-api_kind: "guide"
-api_wide: true
 ---
 
 # Current API error codes

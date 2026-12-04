@@ -3,9 +3,6 @@ title: "Transaction Inquiry API"
 sidebar_label: "Transaction Inquiry API"
 description: "RHUB Transaction Inquiry API (source page not linked in the live documentation sidebar)."
 unlisted: true
-api_kind: "reference"
-api_method: "GET"
-api_path: "https://sandbox-client.remittanceshub.com:8030/ewallet/api/v1/transactionInfo/{parameter}?{fromDate}&{toDate}&{types}&{status}&{sendingPartnerCode}&{offset}&{limit}"
 ---
 
 # Transaction Inquiry API

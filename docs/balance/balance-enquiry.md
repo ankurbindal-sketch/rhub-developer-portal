@@ -2,11 +2,6 @@
 title: "Balance Enquiry"
 sidebar_label: "Balance Enquiry"
 description: "RHUB Balance Enquiry API — retrieve the current wallet or account balance."
-api_kind: "reference"
-api_method: "GET"
-api_path: "/ewallet/api/v1/wallet/walletOwner/{walletOwnerCode}"
-api_env_sandbox: "https://sandbox-client.remittanceshub.com:8130/ewallet/api/v1/wallet/walletOwner/{walletOwnerCode}"
-api_env_production: "https://prod-api.remittanceshub.com:9091/ewallet/api/v1/wallet/walletOwner/{walletOwnerCode}"
 ---
 
 # Balance Enquiry

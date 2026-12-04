@@ -14,7 +14,6 @@ const sidebars = {
       items: [
         'getting-started/integration-flow',
         'getting-started/environments',
-        'getting-started/identifiers',
         'getting-started/transaction-flows',
         'getting-started/conventions',
       ],

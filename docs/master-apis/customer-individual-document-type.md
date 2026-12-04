@@ -2,11 +2,6 @@
 title: "Customer/Individual Document Type"
 sidebar_label: "Customer/Individual Document Type"
 description: "RHUB Customer/Individual Document Type master API."
-api_kind: "reference"
-api_method: "GET"
-api_path: "/ewallet/api/v1/customerDocumentType/getByCustomerTypeCode/{customerTypeCode}"
-api_env_sandbox: "https://sandbox-client.remittanceshub.com:8130/ewallet/api/v1/customerDocumentType/getByCustomerTypeCode/{customerTypeCode}"
-api_env_production: "https://prod-api.remittanceshub.com:9091/ewallet/api/v1/customerDocumentType/getByCustomerTypeCode/{customerTypeCode}"
 ---
 
 # Customer/Individual Document Type

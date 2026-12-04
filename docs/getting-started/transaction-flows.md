@@ -2,7 +2,6 @@
 title: "Transaction flows"
 sidebar_label: "Transaction flows"
 description: "Bank payout and wallet payout transaction flows as described by RHUB."
-api_kind: "guide"
 ---
 
 # Transaction flows

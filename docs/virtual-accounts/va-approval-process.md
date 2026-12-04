@@ -2,9 +2,6 @@
 title: "VA approval process"
 sidebar_label: "VA approval process"
 description: "What happens after a VA registration request is submitted, and the RHUB Admin/Operations step."
-api_kind: "reference"
-api_method: "PUT"
-api_path: "/ewallet/api/v1/collectionBank/virtualAccountCustomer/approve"
 ---
 
 # VA approval process

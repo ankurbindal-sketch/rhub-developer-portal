@@ -4,7 +4,6 @@ title: "RHUB API Documentation"
 sidebar_label: "Documentation home"
 slug: "/"
 description: "Directory of the RHUB API documentation: getting started, API reference, validation and error codes."
-api_kind: "guide"
 ---
 
 # RHUB API Documentation

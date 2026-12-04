@@ -2,11 +2,6 @@
 title: "Remittance Purpose"
 sidebar_label: "Remittance Purpose"
 description: "RHUB Remittance Purpose master API."
-api_kind: "reference"
-api_method: "GET"
-api_path: "/ewallet/api/v1/purposeOfRemittance/RHUB/{transactionType}/{countryCode}"
-api_env_sandbox: "https://sandbox-client.remittanceshub.com:8130/ewallet/api/v1/purposeOfRemittance/RHUB/{transactionType}/{countryCode}"
-api_env_production: "https://prod-api.remittanceshub.com:9091/ewallet/api/v1/purposeOfRemittance/RHUB/{transactionType}/{countryCode}"
 ---
 
 # Remittance Purpose

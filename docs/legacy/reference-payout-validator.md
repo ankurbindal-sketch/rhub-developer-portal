@@ -3,11 +3,6 @@ title: "Reference API (Payout Validator)"
 sidebar_label: "Reference API (Payout Validator)"
 description: "RHUB Reference API (Payout Validator) (source page not linked in the live documentation sidebar)."
 unlisted: true
-api_kind: "reference"
-api_method: "GET"
-api_path: "/api/v1/payoutValidator/{partnerCode}/{serviceTypeCode}/{currency}/{userTypeCode}/{modeOfPayment}"
-api_env_sandbox: "https://sandbox-client.remittanceshub.com:8130/api/v1/payoutValidator/{partnerCode}/{serviceTypeCode}/{currency}/{userTypeCode}/{modeOfPayment}"
-api_env_production: "https://prod-api.remittanceshub.com:9091/api/v1/payoutValidator/{partnerCode}/{serviceTypeCode}/{currency}/{userTypeCode}/{modeOfPayment}"
 ---
 
 # Reference API (Payout Validator)

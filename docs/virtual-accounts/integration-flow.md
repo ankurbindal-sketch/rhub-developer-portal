@@ -2,7 +2,6 @@
 title: "VA integration flow"
 sidebar_label: "Integration flow"
 description: "The Virtual Account onboarding sequence, from authentication to approval."
-api_kind: "guide"
 ---
 
 # VA integration flow

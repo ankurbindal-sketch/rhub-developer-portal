@@ -3,11 +3,6 @@ title: "Balance API"
 sidebar_label: "Balance API"
 description: "RHUB Balance API (source page not linked in the live documentation sidebar)."
 unlisted: true
-api_kind: "reference"
-api_method: "GET"
-api_path: "/api/v1/balance/{parameter}"
-api_env_sandbox: "https://sandbox-client.remittanceshub.com:8130/api/v1/balance/{parameter}"
-api_env_production: "https://prod-api.remittanceshub.com:9091/api/v1/balance/{parameter}"
 ---
 
 # Balance API

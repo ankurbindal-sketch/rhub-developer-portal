@@ -251,61 +251,6 @@ def rec(src, portal_path, status, notes):
     MANIFEST.append((src, portal_path, status, notes))
 
 
-# --------------------------------------------------------------------------
-# API reference metadata
-#
-# The redesigned reference layout (three columns, method badges in the sidebar,
-# the right-hand code panel) is driven entirely by page frontmatter, and that
-# frontmatter is derived here rather than written by hand. docs/ is generated
-# output: anything hand-edited there is erased on the next run, so the layout
-# metadata has to come out of the same choke point as the pages themselves.
-#
-# Nothing is inferred. The method, the path and the environment URLs are read
-# back out of the endpoint block the page already carries, which rhubconv built
-# from the RHUB source. A page with no endpoint block is a guide and keeps the
-# ordinary two-column layout with its table of contents.
-METHOD_RE = re.compile(r'rhub-method rhub-method--[a-z]+">([A-Z]+)<')
-ENDPOINT_URL_RE = re.compile(r'rhub-endpoint__url">\{\'([^\']+)\'\}')
-ENV_RE = re.compile(r'rhub-endpoint__envname">([^<]+)</span><code>([^<]+)</code>')
-
-# Pages whose tables are too wide to survive a narrowed centre column. They
-# stay two-column: the content keeps the full width and the code panel is
-# dropped rather than squeezing a matrix into two thirds of the page.
-WIDE_CONTENT_PAGES = {
-    'validation/currency-validations.md',
-    'validation/country-validations.md',
-    'api-index.md',
-    'master-apis/index.md',
-    'errors/current-error-codes.md',
-    'errors/error-codes.md',
-    'errors/transaction-status-codes.md',
-}
-
-
-def api_metadata(relpath, body):
-    """Derive reference-layout frontmatter from the page's own endpoint block.
-
-    Returns the keys to merge into frontmatter. A page without an endpoint
-    block gets api_kind "guide" and nothing else, which leaves its layout
-    exactly as it is today.
-    """
-    method = METHOD_RE.search(body)
-    url = ENDPOINT_URL_RE.search(body)
-    if not (method and url):
-        return {'api_kind': 'guide'}
-    meta = {
-        'api_kind': 'reference',
-        'api_method': method.group(1),
-        'api_path': url.group(1),
-    }
-    envs = ENV_RE.findall(body)
-    for name, base in envs:
-        meta['api_env_%s' % name.strip().lower()] = base.strip()
-    if relpath in WIDE_CONTENT_PAGES:
-        meta['api_wide'] = True
-    return meta
-
-
 def write(relpath, front, body):
     path = os.path.join(DOCS, relpath)
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -314,10 +259,6 @@ def write(relpath, front, body):
         front['unlisted'] = True
     else:
         body = sanitise_examples(body)
-    front = dict(front)
-    front.update(api_metadata(relpath, body))
-    if relpath in WIDE_CONTENT_PAGES:
-        front['api_wide'] = True
     fm = ['---']
     for k, v in front.items():
         if v is None:
@@ -875,116 +816,6 @@ refresh behaviour, and SLA commitments.
 # --------------------------------------------------------------------------
 
 
-def build_identifiers():
-    """Identifiers page.
-
-    Written because the same questions kept arriving from integrating clients:
-    which code goes in customerCode, whether senderCode and sendClientCode are
-    the same value, and which of the several fields called `code` was meant.
-    `customerCode` appears on 13 pages and `walletOwnerCode` on 15, and before
-    this page nothing defined either.
-
-    Every definition below is quoted from the field tables the contracts already
-    publish, or read off the documented response examples. Nothing is inferred:
-    where the source is silent or self-contradictory, the page says so instead
-    of resolving it.
-    """
-    body = """# Identifiers
-
-RHUB passes several ten-digit codes between APIs, and more than one field is called
-`code`. This page says what each identifier is, which call returns it, and where the same
-value travels under a different name.
-
-## The identifiers
-
-| Identifier | What the source calls it | Format | Where it comes from |
-|---|---|---|---|
-| `customerCode` | "The respective code recieved after successful Customer registration" | Numeric, 10 | The top-level `code` in the [Customer registration](/docs/customers/customer-registration) response |
-| `customerId` | "The customer id received after successful registration" | String, 16 | The same registration response, alongside `code` |
-| `walletOwnerCode` | "Send Client Code for which the customer is being registered" | Numeric, 10 | Assigned to you by RHUB at onboarding |
-| `senderCode` | "The send partner code" | Numeric, 10 | Assigned to you by RHUB at onboarding |
-| `sendClientCode` | *(see the note below — the source description is wrong)* | Numeric, 10 | Assigned to you by RHUB at onboarding |
-| `recieverCode` | "The 10-digit code of the payout partner, as provided in the `receiverCode` field of the Quotation API response" | Numeric, 10 | The `receiverCode` field of the [Quotation](/docs/quotation/quotation) response |
-| `forexQuoteId` | "generated when a quotation is created and it is returned on the quotation response" | Numeric, 6–10 | The [Quotation](/docs/quotation/quotation) response |
-| `docReferenceNumber` | "Should contains 10 to 30 digits alpha numeric only" | Alphanumeric, 1–30 | The [Document upload](/docs/documents/document-upload) response |
-| `sendClientTrxReference` | "The RHUB transaction reference must contain 10 to 30 alphanumeric characters" | Alphanumeric, 10–30 | You generate it; it must be unique |
-
-## Three different fields are called `code`
-
-This is the one that costs integration time. A response field named `code` means something
-different depending on which call returned it:
-
-| Returned by | Example | What it is |
-|---|---|---|
-| [Customer registration](/docs/customers/customer-registration) | `1000000645` | **The `customerCode`.** Ten digits. This is the value other APIs want |
-| [VA request status](/docs/virtual-accounts/va-request-status) | `100159` | A virtual account request record code. **Six digits. Not a `customerCode`** |
-| [VA currencies](/docs/virtual-accounts/va-currencies) | — | An internal currency code |
-
-A six-digit value in `customerCode` is the VA record code, not the customer's. The length
-is the quickest way to tell them apart: `customerCode` is always ten digits.
-
-`customerId` is what links the two. It appears in both the registration response and the
-VA request status response, in the same form — sixteen characters ending `B` for a business
-or `I` for an individual.
-
-## The same value under different names
-
-Your own ten-digit send client code is named differently by different APIs:
-
-| API | Field name |
-|---|---|
-| [Quotation](/docs/quotation/quotation) | `senderCode` |
-| [Payout](/docs/payout/payout) | `sendClientCode` |
-| [Balance enquiry](/docs/balance/balance-enquiry), Virtual Accounts | `walletOwnerCode` |
-
-The payout partner's code is spelled two ways: the [Quotation](/docs/quotation/quotation)
-response returns it as `receiverCode`, and the [Payout](/docs/payout/payout) and
-[Bank list](/docs/master-apis/bank-list) requests take it as `recieverCode`. The second
-spelling is the contract and is reproduced unchanged.
-
-:::note[Two source defects reproduced here as written]
-
-`sendClientCode` is described in the Payout contract as "The send client's transaction
-reference number", with the example `1000009999`. The description belongs to a different
-field; the example is a ten-digit code. The field is documented as written and the
-description is not corrected here.
-
-`recieverCode` is a misspelling in the contract. It is the field name the API expects.
-
-:::
-
-## Finding a code you no longer hold
-
-No published endpoint searches for a customer, so a `customerCode` you have not stored
-cannot currently be recovered from the API. Ask RHUB support.
-
-:::note[A customer search API exists in the source but is not published]
-
-The RHUB source documents `GET /ewallet/api/v1/customer-registration/all`, described as
-"The customer search api is used to search for the registered customer based on the
-customer id or name". It takes `customerId` or `fullName` — either one satisfies the
-requirement — scoped by `walletOwnerCode` and `customerTypeCode`, and its response
-carries `code`.
-
-That contract is **commented out in the source**, so whether the endpoint is available is
-not established here. It is recorded as REVIEW REQUIRED rather than published, and this
-page does not treat it as callable. If it is live, it answers the recovery question
-above.
-
-:::
-"""
-    rec('(portal page)', 'docs/getting-started/identifiers.md', 'COMPLETE',
-        'Identifier reference assembled from the contracts\' own field tables and '
-        'documented response examples. Written in response to repeated client queries; '
-        'no definition is inferred.')
-    return write('getting-started/identifiers.md',
-                 {'title': 'Identifiers',
-                  'sidebar_label': 'Identifiers',
-                  'description': 'What each RHUB identifier is, which call returns it, '
-                                 'and where the same value travels under another name.'},
-                 body)
-
-
 def build_environments():
     body = """# API environments
 
@@ -1400,126 +1231,6 @@ their requirement status for other payout routes.
 
 """
 
-REGISTERED_SENDER_NOTE = """:::warning[The sender block is always complete]
-
-The table above lists `isAutoRegistered`, `declaration` and `customerCode`, and the
-source describes the request as needing "only a few key reference parameters". **That
-does not describe current behaviour.**
-
-Send every field in the `sender Req Param` tables above on every payout — for
-`sender.customer` and `sender.business` alike, whether `isAutoRegistered` is `true` or
-`false`. The flag does not change which fields you send:
-
-| `isAutoRegistered` | Sender block | `customerCode` |
-|---|---|---|
-| `true` | Complete | Not sent — the sender is registered on the fly from this block |
-| `false` | Complete, the same fields again | Sent, identifying the sender RHUB already holds |
-
-With `false`, `declaration` is also `false`, and `customerCode` is the code returned when
-that sender was first registered.
-
-RHUB confirmed this on 2026-12-04. The source wording above is reproduced unchanged and
-corrected here rather than edited; the decision is recorded as D13 in the
-[review resolution register](/docs/appendix/review-resolution-register).
-
-:::
-
-"""
-
-
-# --------------------------------------------------------------------------
-# Tax ID number — payout countries
-#
-# The country list exists in the RHUB source only inside the `taxIdNumber` field
-# description on the Payout page, where it appears twice with identical wording: once in
-# the business-receiver block (B2B/C2B) and once in the customer-receiver block (B2C/C2C).
-# It is not reachable from the validation pages, so a reader browsing country or currency
-# requirements never sees it.
-#
-# TAX_ID_SOURCE_LIST is the source string verbatim. assert_tax_id_rows() fails the build
-# if it stops appearing exactly twice in the converted Payout contract, so the cross-
-# reference notes below cannot drift away from the contract they describe.
-#
-# The source gives codes only. Country names are ISO 3166 expansions added for
-# readability and are labelled as such on the page.
-TAX_ID_SOURCE_LIST = ('ARG, THA, BRA, ECU, GTM, HND, KAZ, MEX, PER, CHL, PHL, JPN, URY, '
-                      'COL, CRI, RUS, BLR, PAK')
-
-TAX_ID_COUNTRIES = [
-    ('ARG', 'Argentina'), ('THA', 'Thailand'), ('BRA', 'Brazil'),
-    ('ECU', 'Ecuador'), ('GTM', 'Guatemala'), ('HND', 'Honduras'),
-    ('KAZ', 'Kazakhstan'), ('MEX', 'Mexico'), ('PER', 'Peru'),
-    ('CHL', 'Chile'), ('PHL', 'Philippines'), ('JPN', 'Japan'),
-    ('URY', 'Uruguay'), ('COL', 'Colombia'), ('CRI', 'Costa Rica'),
-    ('RUS', 'Russia'), ('BLR', 'Belarus'), ('PAK', 'Pakistan'),
-]
-
-
-def assert_tax_id_rows(conv):
-    """Fail the build if the Payout contract no longer carries the tax ID country list.
-
-    Two occurrences are expected: the business-receiver and customer-receiver
-    `taxIdNumber` rows. If the source changes, the notes generated from
-    TAX_ID_COUNTRIES would silently misstate the contract, so stop instead.
-    """
-    found = conv.count(TAX_ID_SOURCE_LIST)
-    if found != 2:
-        raise SystemExit(
-            'taxIdNumber country list: expected 2 occurrences in the Payout contract, '
-            'found %d. TAX_ID_SOURCE_LIST in tools/generate.py is out of step with '
-            'PAYOUT-Api.md — reconcile before regenerating.' % found)
-
-
-def tax_id_country_table():
-    rows = ['| Code | Country |', '|---|---|']
-    rows += ['| `%s` | %s |' % (c, n) for c, n in TAX_ID_COUNTRIES]
-    return '\n'.join(rows)
-
-
-TAX_ID_PAYOUT_SECTION = """### Tax ID number — payout countries {#tax-id-countries}
-
-`taxIdNumber` is **Conditional**. The Payout contract states it is *"Required for given
-payout countries"* and names them in the field description, in both the business-receiver
-and customer-receiver blocks above. The countries are listed here so they can be linked to
-from the validation pages.
-
-%s
-
-*Codes are the source's own. Country names are ISO 3166 expansions added for readability.*
-
-:::note[Scope of this list]
-
-The source states the list as part of the `taxIdNumber` field description and does not say
-which rail it applies to. Other conditional fields in this contract do name a rail — for
-example `receiverMsisdn` is qualified *"In SWIFT RAIL required for given payout
-countries"* — so the absence here is reproduced as written rather than interpreted.
-
-This is a different requirement from `receiverIdType`, which the
-[currency validations](/docs/validation/currency-validations) require with the value
-`RHD010` for certain currencies. `taxIdNumber` and `receiverIdType` are separate fields.
-
-:::
-
-""" % tax_id_country_table()
-
-
-def tax_id_validation_note():
-    return """:::note[Tax ID number is specified on the Payout page, not here]
-
-These tables qualify conditional fields per currency or country. The `taxIdNumber`
-requirement is not among them — the Payout contract states it separately, as *"Required
-for given payout countries"*, and names the countries in the field description:
-
-%s
-
-The full list, with the source's wording and its relationship to `receiverIdType`, is on
-the [Payout page](/docs/payout/payout#tax-id-countries).
-
-:::
-
-""" % ', '.join('`%s`' % c for c, _ in TAX_ID_COUNTRIES)
-
-
 UPI_EXAMPLE_SECTION = """## UPI Payout — Request Example
 
 A working INR UPI request. Personal values are synthetic; field names, structure and
@@ -1670,25 +1381,17 @@ returns them today.
                 'omitted or sent blank. They are not interchangeable.\n\n:::\n\n')
     conv = conv.replace('## transactionInfo Req Param',
                         doc_note + '## transactionInfo Req Param', 1)
-    # UPI receiver guidance and the tax ID country list sit with the receiver
-    # parameters they qualify. The tax ID list carries the anchor the validation
-    # pages link to; the assert keeps it honest against the contract.
-    assert_tax_id_rows(conv)
-    conv = conv.replace(
-        '## compliance Req Param',
-        UPI_RECEIVER_SECTION + TAX_ID_PAYOUT_SECTION + '## compliance Req Param', 1)
+    # UPI receiver guidance sits with the receiver parameters it qualifies
+    conv = conv.replace('## compliance Req Param',
+                        UPI_RECEIVER_SECTION + '## compliance Req Param', 1)
     # One-registration-per-sender rule, stated where isAutoRegistered is first used.
     conv = conv.replace('## sender Req Param', ONE_REGISTRATION_NOTE + '## sender Req Param', 1)
-    # and again beside the registered-customer request, where customerCode is used.
-    #
-    # The table above this point lists three fields and the prose says "only a few key
-    # reference parameters are required". RHUB confirmed on 2026-12-04 (decision D13)
-    # that this is not current behaviour: a registered sender still sends the whole
-    # block. The source wording is left exactly as written, per the source-preservation
-    # rule, and corrected by the note below rather than edited in place.
+    # and again beside the registered-customer request, where customerCode is used
     conv = conv.replace(
         '## Registered Customer Request Details',
-        REGISTERED_SENDER_NOTE + '## Registered Customer Request Details', 1)
+        'Use this form of the request for a sender RHUB already holds: send their '
+        '`customerCode` with `isAutoRegistered: false`. The code is the one returned when '
+        'that sender was first registered.\n\n## Registered Customer Request Details', 1)
     # paymentMode already exists in the contract; only its description gains UPI
     conv = conv.replace(
         '| paymentMode | Alpha | 04 | M | The following modes that can be used for '
@@ -2390,7 +2093,6 @@ correspondent. The source's own wording is reproduced below.
 
 :::
 
-{tax_id_validation_note()}
 {cur}
 
 ## Related
@@ -2431,7 +2133,6 @@ RHUB's own wording for these rules is reproduced below, unchanged.
 
 :::
 
-{tax_id_validation_note()}
 {ctry}
 
 ## Related
@@ -3250,40 +2951,6 @@ REGISTER = [
      'Sanitisation runs at generation time; unlisted audit pages keep the original values.',
      'Client-facing examples, sanitised.',
      'RESOLVED'),
-    ('R15', 'taxIdNumber country list not discoverable; rail scope unstated',
-     'docs/payout/payout.md, docs/validation/currency-validations.md, '
-     'docs/validation/country-validations.md',
-     'No marker. The list of payout countries requiring `taxIdNumber` existed only inside '
-     'the field description, duplicated in the business-receiver and customer-receiver '
-     'blocks: "Required for given payout countries. eg: ID64645YEY5 (ARG, THA, BRA, ECU, '
-     'GTM, HND, KAZ, MEX, PER, CHL, PHL, JPN, URY, COL, CRI, RUS, BLR, PAK)". Neither '
-     'validation page referenced it.',
-     'Discoverability defect found during audit. No source conflict: both occurrences are '
-     'identical and the commented 2-letter variant in the source maps 1:1 onto them.',
-     'The list is reproduced on the Payout page under an anchored heading and '
-     'cross-referenced from both validation pages. Generated from TAX_ID_COUNTRIES in '
-     'tools/generate.py; assert_tax_id_rows() fails the build if the two contract rows '
-     'stop matching TAX_ID_SOURCE_LIST.',
-     'Payout gained "Tax ID number — payout countries"; both validation pages gained a '
-     'note linking to it. Field rows, wording and requirement flags unchanged.',
-     'Client-facing section on Payout plus NOTE on both validation pages.',
-     'RESOLVED (presentation)'),
-    ('R16', 'taxIdNumber rail scope not stated in source',
-     'docs/payout/payout.md',
-     'The `taxIdNumber` description names payout countries but no rail. Comparable '
-     'conditional fields do name one — `receiverMsisdn` reads "In SWIFT RAIL required for '
-     'given payout countries Brazil-BRA, Philippines-PHL, China-CHN, Uganda-UGA, '
-     'Uruguay-URY, Colombia-COL, Mexico-MEX, Hong Kong-HKG, Malaysia-MYS". The two country '
-     'sets differ (18 vs 9) and neither is a subset of the other.',
-     'Not resolvable from the source. Inferring a rail would be an assumption about '
-     'validation behaviour.',
-     'Unresolved. Pending a Product answer on (a) which rail the taxIdNumber list applies '
-     'to and (b) whether the list is exhaustive, given it is phrased inside an "eg:" '
-     'string.',
-     'The absence is reproduced as written and stated plainly in a scope note rather than '
-     'interpreted. No rail asserted.',
-     'Client-facing NOTE on Payout stating the source does not say which rail applies.',
-     'OPEN — awaiting RHUB'),
     ('R14', 'Internal migration and audit warnings',
      'docs/appendix/*, tools/, COMPLETENESS_REPORT.md',
      'Audit trail wording: coverage tables, publication status, commented-source accounting.',
@@ -4015,39 +3682,6 @@ def build_api_index():
 # main
 # --------------------------------------------------------------------------
 
-SIDEBAR_METHOD_MAP = os.path.join(PORTAL, 'src', 'data', 'apiMethods.json')
-
-
-def write_sidebar_method_map():
-    """Write docId -> HTTP method for the sidebar badges.
-
-    The sidebar is hand-maintained in sidebars.js, and Docusaurus does not give
-    a sidebar item its page's frontmatter. Rather than duplicate 58 methods into
-    sidebars.js by hand, where they would drift away from the contract, the
-    badge data is generated here from the same pages and read by the swizzled
-    sidebar component. Methods come from the pages' endpoint blocks; none is
-    inferred, and a page without one simply gets no badge.
-    """
-    methods = {}
-    for relpath in PAGES:
-        if relpath in HIDDEN_FROM_PUBLIC_NAV:
-            continue
-        text = open(os.path.join(DOCS, relpath)).read()
-        head = text.split('---', 2)
-        if len(head) < 3:
-            continue
-        found = re.search(r'^api_method: "([A-Z]+)"$', head[1], re.M)
-        if not found:
-            continue
-        doc_id = re.sub(r'\.mdx?$', '', relpath)
-        methods[doc_id] = found.group(1)
-    os.makedirs(os.path.dirname(SIDEBAR_METHOD_MAP), exist_ok=True)
-    with open(SIDEBAR_METHOD_MAP, 'w') as fh:
-        json.dump(dict(sorted(methods.items())), fh, indent=2, sort_keys=True)
-        fh.write('\n')
-    print('sidebar method badges: %d' % len(methods))
-
-
 def main():
     if os.path.isdir(DOCS):
         shutil.rmtree(DOCS)
@@ -4056,7 +3690,6 @@ def main():
     build_intro()
     build_getting_started()
     build_environments()
-    build_identifiers()
     build_authentication()
     build_customer_registration()
     build_quotation()
@@ -4078,8 +3711,6 @@ def main():
     build_review_register()
     build_api_index()
     build_source_notes(master_rows, wpt_rows, tpl_rows)
-
-    write_sidebar_method_map()
 
     covered = {m[0] for m in MANIFEST}
     supplemental = sorted(covered - set(FILES))

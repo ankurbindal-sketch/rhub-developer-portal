@@ -2,11 +2,6 @@
 title: "Create individual VA customer"
 sidebar_label: "Create / register"
 description: "RHUB Virtual Account — Create individual VA customer."
-api_kind: "reference"
-api_method: "POST"
-api_path: "/ewallet/api/v1/customer-registration"
-api_env_sandbox: "https://sandbox-client.remittanceshub.com:8130/ewallet/api/v1/customer-registration"
-api_env_production: "https://prod-api.remittanceshub.com:9091/ewallet/api/v1/customer-registration"
 ---
 
 # Create individual VA customer

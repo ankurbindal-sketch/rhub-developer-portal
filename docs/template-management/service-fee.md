@@ -3,11 +3,6 @@ title: "Service Fee"
 sidebar_label: "Service Fee"
 description: "RHUB Template Management — Service Fee API."
 unlisted: true
-api_kind: "reference"
-api_method: "GET"
-api_path: "/ewallet/api/v1/senderClientfeeTemplate/getWalletOwner/{senderCode}"
-api_env_sandbox: "https://sandbox-client.remittanceshub.com:8130/ewallet/api/v1/senderClientfeeTemplate/getWalletOwner/{senderCode}"
-api_env_production: "https://prod-api.remittanceshub.com:9091/ewallet/api/v1/senderClientfeeTemplate/getWalletOwner/{senderCode}"
 ---
 
 # Service Fee

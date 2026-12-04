@@ -3,8 +3,6 @@ title: "Error codes"
 sidebar_label: "HTTP and application error codes"
 description: "RHUB HTTP status codes and application error codes."
 unlisted: true
-api_kind: "guide"
-api_wide: true
 ---
 
 # Error codes

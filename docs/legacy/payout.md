@@ -3,9 +3,6 @@ title: "Payout API"
 sidebar_label: "Payout API"
 description: "RHUB Payout API (source page not linked in the live documentation sidebar)."
 unlisted: true
-api_kind: "reference"
-api_method: "POST"
-api_path: "https://sandbox-client.remittanceshub.com:8030/ewallet/api/v1/payoutProcess"
 ---
 
 # Payout API

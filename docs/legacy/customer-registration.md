@@ -3,11 +3,6 @@ title: "Customer-Registration API"
 sidebar_label: "Customer-Registration API"
 description: "RHUB Customer-Registration API (source page not linked in the live documentation sidebar)."
 unlisted: true
-api_kind: "reference"
-api_method: "POST"
-api_path: "/api/v1/customer-registration"
-api_env_sandbox: "https://sandbox-client.remittanceshub.com:8130/api/v1/customer-registration"
-api_env_production: "https://prod-api.remittanceshub.com:9091/api/v1/customer-registration"
 ---
 
 # Customer-Registration API

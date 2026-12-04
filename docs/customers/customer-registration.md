@@ -2,11 +2,6 @@
 title: "Customer Registration"
 sidebar_label: "Customer Registration"
 description: "RHUB Customer Registration API — register business and individual customers."
-api_kind: "reference"
-api_method: "POST"
-api_path: "/ewallet/api/v1/customer-registration"
-api_env_sandbox: "https://sandbox-client.remittanceshub.com:8130/ewallet/api/v1/customer-registration"
-api_env_production: "https://prod-api.remittanceshub.com:9091/ewallet/api/v1/customer-registration"
 ---
 
 # Customer Registration

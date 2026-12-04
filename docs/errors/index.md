@@ -4,7 +4,6 @@ title: "Errors and response codes"
 sidebar_label: "Overview"
 slug: "/errors"
 description: "How RHUB transaction status codes differ from HTTP and application error codes."
-api_kind: "guide"
 ---
 
 # Errors and response codes

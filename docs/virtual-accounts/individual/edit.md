@@ -2,11 +2,6 @@
 title: "Edit individual VA customer"
 sidebar_label: "Edit"
 description: "RHUB Virtual Account — Edit individual VA customer."
-api_kind: "reference"
-api_method: "PUT"
-api_path: "/ewallet/api/v1/customer-registration/{code}"
-api_env_sandbox: "https://sandbox-client.remittanceshub.com:8130/ewallet/api/v1/customer-registration/{code}"
-api_env_production: "https://prod-api.remittanceshub.com:9091/ewallet/api/v1/customer-registration/{code}"
 ---
 
 # Edit individual VA customer

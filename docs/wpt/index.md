@@ -5,7 +5,6 @@ sidebar_label: "Overview"
 slug: "/wpt"
 description: "RHUB WPT (wallet payout) integration set."
 unlisted: true
-api_kind: "guide"
 ---
 
 # WPT integration set

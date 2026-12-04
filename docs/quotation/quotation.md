@@ -3,11 +3,6 @@ title: "Quotation"
 sidebar_label: "Quotation"
 slug: "/quotation/quotation"
 description: "RHUB Quotation API — fetch the forex rate between payin and payout currencies."
-api_kind: "reference"
-api_method: "POST"
-api_path: "/ewallet/api/v1/fxratequotation/api"
-api_env_sandbox: "https://sandbox-client.remittanceshub.com:8130/ewallet/api/v1/fxratequotation/api"
-api_env_production: "https://prod-api.remittanceshub.com:9091/ewallet/api/v1/fxratequotation/api"
 ---
 
 # Quotation

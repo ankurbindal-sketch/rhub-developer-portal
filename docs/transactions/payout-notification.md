@@ -2,11 +2,6 @@
 title: "Payout Notification"
 sidebar_label: "Payout Notification"
 description: "RHUB payout statement for a wallet and date range."
-api_kind: "reference"
-api_method: "GET"
-api_path: "/ewallet/api/v1/miniStatement/partnerStatement"
-api_env_sandbox: "https://sandbox-client.remittanceshub.com:8130/ewallet/api/v1/miniStatement/partnerStatement"
-api_env_production: "https://prod-api.remittanceshub.com:9091/ewallet/api/v1/miniStatement/partnerStatement"
 ---
 
 # Payout Notification

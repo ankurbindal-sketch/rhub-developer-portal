@@ -3,11 +3,6 @@ title: "Unpublished master APIs"
 sidebar_label: "Unpublished master APIs"
 description: "Master API sections that are commented out in the RHUB source."
 unlisted: true
-api_kind: "reference"
-api_method: "GET"
-api_path: "/ewallet/api/v1/customerLegalStatus/getByCustomerTypeCode/{code}"
-api_env_sandbox: "https://sandbox-client.remittanceshub.com:8130/api/v1/payoutValidator/{recieverCode}/{serviceTypeCode}/{currency}/{userTypeCode}/{modeOfPayment}"
-api_env_production: "https://prod-api.remittanceshub.com:9091/api/v1/payoutValidator/{recieverCode}/{serviceTypeCode}/{currency}/{userTypeCode}/{modeOfPayment}"
 ---
 
 # Unpublished master APIs

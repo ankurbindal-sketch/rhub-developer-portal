@@ -3,11 +3,6 @@ title: "Payout"
 sidebar_label: "Payout"
 slug: "/payout/payout"
 description: "RHUB Payout API — perform B2B, C2C, C2B and B2C transactions."
-api_kind: "reference"
-api_method: "POST"
-api_path: "/ewallet/api/v1/payoutProcess/api"
-api_env_sandbox: "https://sandbox-client.remittanceshub.com:8130/ewallet/api/v1/payoutProcess/api"
-api_env_production: "https://prod-api.remittanceshub.com:9091/ewallet/api/v1/payoutProcess/api"
 ---
 
 # Payout
@@ -295,49 +290,6 @@ their requirement status for other payout routes.
 
 :::
 
-### Tax ID number — payout countries {#tax-id-countries}
-
-`taxIdNumber` is **Conditional**. The Payout contract states it is *"Required for given
-payout countries"* and names them in the field description, in both the business-receiver
-and customer-receiver blocks above. The countries are listed here so they can be linked to
-from the validation pages.
-
-| Code | Country |
-|---|---|
-| `ARG` | Argentina |
-| `THA` | Thailand |
-| `BRA` | Brazil |
-| `ECU` | Ecuador |
-| `GTM` | Guatemala |
-| `HND` | Honduras |
-| `KAZ` | Kazakhstan |
-| `MEX` | Mexico |
-| `PER` | Peru |
-| `CHL` | Chile |
-| `PHL` | Philippines |
-| `JPN` | Japan |
-| `URY` | Uruguay |
-| `COL` | Colombia |
-| `CRI` | Costa Rica |
-| `RUS` | Russia |
-| `BLR` | Belarus |
-| `PAK` | Pakistan |
-
-*Codes are the source's own. Country names are ISO 3166 expansions added for readability.*
-
-:::note[Scope of this list]
-
-The source states the list as part of the `taxIdNumber` field description and does not say
-which rail it applies to. Other conditional fields in this contract do name a rail — for
-example `receiverMsisdn` is qualified *"In SWIFT RAIL required for given payout
-countries"* — so the absence here is reproduced as written rather than interpreted.
-
-This is a different requirement from `receiverIdType`, which the
-[currency validations](/docs/validation/currency-validations) require with the value
-`RHD010` for certain currencies. `taxIdNumber` and `receiverIdType` are separate fields.
-
-:::
-
 ## compliance Req Param
 
 | Parameters | Input Type | Length | Requirement | Description |
@@ -485,29 +437,7 @@ Rest request details remain same as mentioned above.
 
 *Requirement legend: M = Mandatory · O = Optional · C = Conditional*
 
-:::warning[The sender block is always complete]
-
-The table above lists `isAutoRegistered`, `declaration` and `customerCode`, and the
-source describes the request as needing "only a few key reference parameters". **That
-does not describe current behaviour.**
-
-Send every field in the `sender Req Param` tables above on every payout — for
-`sender.customer` and `sender.business` alike, whether `isAutoRegistered` is `true` or
-`false`. The flag does not change which fields you send:
-
-| `isAutoRegistered` | Sender block | `customerCode` |
-|---|---|---|
-| `true` | Complete | Not sent — the sender is registered on the fly from this block |
-| `false` | Complete, the same fields again | Sent, identifying the sender RHUB already holds |
-
-With `false`, `declaration` is also `false`, and `customerCode` is the code returned when
-that sender was first registered.
-
-RHUB confirmed this on 2026-12-04. The source wording above is reproduced unchanged and
-corrected here rather than edited; the decision is recorded as D13 in the
-[review resolution register](/docs/appendix/review-resolution-register).
-
-:::
+Use this form of the request for a sender RHUB already holds: send their `customerCode` with `isAutoRegistered: false`. The code is the one returned when that sender was first registered.
 
 ## Registered Customer Request Details
 
