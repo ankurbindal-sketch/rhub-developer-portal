@@ -218,6 +218,7 @@ These topics are absent from the supplied source and are therefore absent from t
 
 | Source file | Portal location | Status | Notes |
 |---|---|---|---|
+| `(portal page)` | docs/getting-started/identifiers.md | COMPLETE | Identifier reference assembled from the contracts' own field tables and documented response examples. Written in response to repeated client queries; no definition is inferred. |
 | `AUTH.md` | docs/authentication/authentication.md | COMPLETE | Published Authentication contract carried over in full (request, header and response parameters, request and response examples). |
 | `COUNTRYVALIDATIONS.md` | docs/validation/country-validations.md | COMPLETE | All eight SWIFT country groups, their country lists, field explanations and matrices carried over. |
 | `CURRENCYVALIDATIONS.md` | docs/validation/currency-validations.md | COMPLETE | All four validation matrices (Sender/Receiver × Individual/Business) and the field requirement clarification carried over. The source also links a downloadable Excel file (assets/TABLE_OF_VALIDATIONS.xlsx) that is not part of the export — flagged. |
