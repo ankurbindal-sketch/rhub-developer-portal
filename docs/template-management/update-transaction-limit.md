@@ -3,6 +3,11 @@ title: "Update Transaction Limit"
 sidebar_label: "Update Transaction Limit"
 description: "RHUB Template Management — Update Transaction Limit API."
 unlisted: true
+api_kind: "reference"
+api_method: "POST"
+api_path: "/ewallet/api/v1/sendclienttransactionlimittemplate"
+api_env_sandbox: "https://sandbox-client.remittanceshub.com:8130/ewallet/api/v1/sendclienttransactionlimittemplate"
+api_env_production: "https://prod-api.remittanceshub.com:9091/ewallet/api/v1/sendclienttransactionlimittemplate"
 ---
 
 # Update Transaction Limit

@@ -2,6 +2,11 @@
 title: "Customer Legal Status"
 sidebar_label: "Customer Legal Status"
 description: "RHUB Customer Legal Status master API."
+api_kind: "reference"
+api_method: "GET"
+api_path: "/ewallet/api/v1/customerLegalStatus/getByCustomerTypeCode/{customerTypeCode}"
+api_env_sandbox: "https://sandbox-client.remittanceshub.com:8130/ewallet/api/v1/customerLegalStatus/getByCustomerTypeCode/{customerTypeCode}"
+api_env_production: "https://prod-api.remittanceshub.com:9091/ewallet/api/v1/customerLegalStatus/getByCustomerTypeCode/{customerTypeCode}"
 ---
 
 # Customer Legal Status

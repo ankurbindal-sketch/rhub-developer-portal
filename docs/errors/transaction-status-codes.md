@@ -2,6 +2,8 @@
 title: "Transaction status codes"
 sidebar_label: "Transaction status codes"
 description: "RHUB transaction statuses available in production."
+api_kind: "guide"
+api_wide: true
 ---
 
 # Transaction status codes

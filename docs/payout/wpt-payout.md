@@ -2,6 +2,11 @@
 title: "WPT Payout"
 sidebar_label: "WPT Payout"
 description: "RHUB WPT Payout API — wallet payout transactions."
+api_kind: "reference"
+api_method: "POST"
+api_path: "/ewallet/api/v1/payoutProcess/api"
+api_env_sandbox: "https://sandbox-client.remittanceshub.com:8130/ewallet/api/v1/payoutProcess/api"
+api_env_production: "https://prod-api.remittanceshub.com:9091/ewallet/api/v1/payoutProcess/api"
 ---
 
 # WPT Payout

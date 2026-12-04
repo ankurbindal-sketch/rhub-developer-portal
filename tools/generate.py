@@ -251,6 +251,61 @@ def rec(src, portal_path, status, notes):
     MANIFEST.append((src, portal_path, status, notes))
 
 
+# --------------------------------------------------------------------------
+# API reference metadata
+#
+# The redesigned reference layout (three columns, method badges in the sidebar,
+# the right-hand code panel) is driven entirely by page frontmatter, and that
+# frontmatter is derived here rather than written by hand. docs/ is generated
+# output: anything hand-edited there is erased on the next run, so the layout
+# metadata has to come out of the same choke point as the pages themselves.
+#
+# Nothing is inferred. The method, the path and the environment URLs are read
+# back out of the endpoint block the page already carries, which rhubconv built
+# from the RHUB source. A page with no endpoint block is a guide and keeps the
+# ordinary two-column layout with its table of contents.
+METHOD_RE = re.compile(r'rhub-method rhub-method--[a-z]+">([A-Z]+)<')
+ENDPOINT_URL_RE = re.compile(r'rhub-endpoint__url">\{\'([^\']+)\'\}')
+ENV_RE = re.compile(r'rhub-endpoint__envname">([^<]+)</span><code>([^<]+)</code>')
+
+# Pages whose tables are too wide to survive a narrowed centre column. They
+# stay two-column: the content keeps the full width and the code panel is
+# dropped rather than squeezing a matrix into two thirds of the page.
+WIDE_CONTENT_PAGES = {
+    'validation/currency-validations.md',
+    'validation/country-validations.md',
+    'api-index.md',
+    'master-apis/index.md',
+    'errors/current-error-codes.md',
+    'errors/error-codes.md',
+    'errors/transaction-status-codes.md',
+}
+
+
+def api_metadata(relpath, body):
+    """Derive reference-layout frontmatter from the page's own endpoint block.
+
+    Returns the keys to merge into frontmatter. A page without an endpoint
+    block gets api_kind "guide" and nothing else, which leaves its layout
+    exactly as it is today.
+    """
+    method = METHOD_RE.search(body)
+    url = ENDPOINT_URL_RE.search(body)
+    if not (method and url):
+        return {'api_kind': 'guide'}
+    meta = {
+        'api_kind': 'reference',
+        'api_method': method.group(1),
+        'api_path': url.group(1),
+    }
+    envs = ENV_RE.findall(body)
+    for name, base in envs:
+        meta['api_env_%s' % name.strip().lower()] = base.strip()
+    if relpath in WIDE_CONTENT_PAGES:
+        meta['api_wide'] = True
+    return meta
+
+
 def write(relpath, front, body):
     path = os.path.join(DOCS, relpath)
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -259,6 +314,10 @@ def write(relpath, front, body):
         front['unlisted'] = True
     else:
         body = sanitise_examples(body)
+    front = dict(front)
+    front.update(api_metadata(relpath, body))
+    if relpath in WIDE_CONTENT_PAGES:
+        front['api_wide'] = True
     fm = ['---']
     for k, v in front.items():
         if v is None:
@@ -816,6 +875,7 @@ refresh behaviour, and SLA commitments.
 # --------------------------------------------------------------------------
 
 
+
 def build_environments():
     body = """# API environments
 
@@ -1231,6 +1291,125 @@ their requirement status for other payout routes.
 
 """
 
+REGISTERED_SENDER_NOTE = """:::warning[The sender block is always complete]
+
+The table above lists `isAutoRegistered`, `declaration` and `customerCode`, and the
+source describes the request as needing "only a few key reference parameters". **That
+does not describe current behaviour.**
+
+Send every field in the `sender Req Param` tables above on every payout — for
+`sender.customer` and `sender.business` alike, whether `isAutoRegistered` is `true` or
+`false`. The flag does not change which fields you send:
+
+| `isAutoRegistered` | Sender block | `customerCode` |
+|---|---|---|
+| `true` | Complete | Not sent — the sender is registered on the fly from this block |
+| `false` | Complete, the same fields again | Sent, identifying the sender RHUB already holds |
+
+With `false`, `declaration` is also `false`, and `customerCode` is the code returned when
+that sender was first registered.
+
+RHUB confirmed this on 2026-12-04. The source wording above is reproduced unchanged and
+corrected here rather than edited.
+
+:::
+
+"""
+
+
+# --------------------------------------------------------------------------
+# Tax ID number — payout countries
+#
+# The country list exists in the RHUB source only inside the `taxIdNumber` field
+# description on the Payout page, where it appears twice with identical wording: once in
+# the business-receiver block (B2B/C2B) and once in the customer-receiver block (B2C/C2C).
+# It is not reachable from the validation pages, so a reader browsing country or currency
+# requirements never sees it.
+#
+# TAX_ID_SOURCE_LIST is the source string verbatim. assert_tax_id_rows() fails the build
+# if it stops appearing exactly twice in the converted Payout contract, so the cross-
+# reference notes below cannot drift away from the contract they describe.
+#
+# The source gives codes only. Country names are ISO 3166 expansions added for
+# readability and are labelled as such on the page.
+TAX_ID_SOURCE_LIST = ('ARG, THA, BRA, ECU, GTM, HND, KAZ, MEX, PER, CHL, PHL, JPN, URY, '
+                      'COL, CRI, RUS, BLR, PAK')
+
+TAX_ID_COUNTRIES = [
+    ('ARG', 'Argentina'), ('THA', 'Thailand'), ('BRA', 'Brazil'),
+    ('ECU', 'Ecuador'), ('GTM', 'Guatemala'), ('HND', 'Honduras'),
+    ('KAZ', 'Kazakhstan'), ('MEX', 'Mexico'), ('PER', 'Peru'),
+    ('CHL', 'Chile'), ('PHL', 'Philippines'), ('JPN', 'Japan'),
+    ('URY', 'Uruguay'), ('COL', 'Colombia'), ('CRI', 'Costa Rica'),
+    ('RUS', 'Russia'), ('BLR', 'Belarus'), ('PAK', 'Pakistan'),
+]
+
+
+def assert_tax_id_rows(conv):
+    """Fail the build if the Payout contract no longer carries the tax ID country list.
+
+    Two occurrences are expected: the business-receiver and customer-receiver
+    `taxIdNumber` rows. If the source changes, the notes generated from
+    TAX_ID_COUNTRIES would silently misstate the contract, so stop instead.
+    """
+    found = conv.count(TAX_ID_SOURCE_LIST)
+    if found != 2:
+        raise SystemExit(
+            'taxIdNumber country list: expected 2 occurrences in the Payout contract, '
+            'found %d. TAX_ID_SOURCE_LIST in tools/generate.py is out of step with '
+            'PAYOUT-Api.md — reconcile before regenerating.' % found)
+
+
+def tax_id_country_table():
+    rows = ['| Code | Country |', '|---|---|']
+    rows += ['| `%s` | %s |' % (c, n) for c, n in TAX_ID_COUNTRIES]
+    return '\n'.join(rows)
+
+
+TAX_ID_PAYOUT_SECTION = """### Tax ID number — payout countries {#tax-id-countries}
+
+`taxIdNumber` is **Conditional**. The Payout contract states it is *"Required for given
+payout countries"* and names them in the field description, in both the business-receiver
+and customer-receiver blocks above. The countries are listed here so they can be linked to
+from the validation pages.
+
+%s
+
+*Codes are the source's own. Country names are ISO 3166 expansions added for readability.*
+
+:::note[Scope of this list]
+
+The source states the list as part of the `taxIdNumber` field description and does not say
+which rail it applies to. Other conditional fields in this contract do name a rail — for
+example `receiverMsisdn` is qualified *"In SWIFT RAIL required for given payout
+countries"* — so the absence here is reproduced as written rather than interpreted.
+
+This is a different requirement from `receiverIdType`, which the
+[currency validations](/docs/validation/currency-validations) require with the value
+`RHD010` for certain currencies. `taxIdNumber` and `receiverIdType` are separate fields.
+
+:::
+
+""" % tax_id_country_table()
+
+
+def tax_id_validation_note():
+    return """:::note[Tax ID number is specified on the Payout page, not here]
+
+These tables qualify conditional fields per currency or country. The `taxIdNumber`
+requirement is not among them — the Payout contract states it separately, as *"Required
+for given payout countries"*, and names the countries in the field description:
+
+%s
+
+The full list, with the source's wording and its relationship to `receiverIdType`, is on
+the [Payout page](/docs/payout/payout#tax-id-countries).
+
+:::
+
+""" % ', '.join('`%s`' % c for c, _ in TAX_ID_COUNTRIES)
+
+
 UPI_EXAMPLE_SECTION = """## UPI Payout — Request Example
 
 A working INR UPI request. Personal values are synthetic; field names, structure and
@@ -1381,17 +1560,25 @@ returns them today.
                 'omitted or sent blank. They are not interchangeable.\n\n:::\n\n')
     conv = conv.replace('## transactionInfo Req Param',
                         doc_note + '## transactionInfo Req Param', 1)
-    # UPI receiver guidance sits with the receiver parameters it qualifies
-    conv = conv.replace('## compliance Req Param',
-                        UPI_RECEIVER_SECTION + '## compliance Req Param', 1)
+    # UPI receiver guidance and the tax ID country list sit with the receiver
+    # parameters they qualify. The tax ID list carries the anchor the validation
+    # pages link to; the assert keeps it honest against the contract.
+    assert_tax_id_rows(conv)
+    conv = conv.replace(
+        '## compliance Req Param',
+        UPI_RECEIVER_SECTION + TAX_ID_PAYOUT_SECTION + '## compliance Req Param', 1)
     # One-registration-per-sender rule, stated where isAutoRegistered is first used.
     conv = conv.replace('## sender Req Param', ONE_REGISTRATION_NOTE + '## sender Req Param', 1)
-    # and again beside the registered-customer request, where customerCode is used
+    # and again beside the registered-customer request, where customerCode is used.
+    #
+    # The table above this point lists three fields and the prose says "only a few key
+    # reference parameters are required". RHUB confirmed on 2026-12-04 (decision D13)
+    # that this is not current behaviour: a registered sender still sends the whole
+    # block. The source wording is left exactly as written, per the source-preservation
+    # rule, and corrected by the note below rather than edited in place.
     conv = conv.replace(
         '## Registered Customer Request Details',
-        'Use this form of the request for a sender RHUB already holds: send their '
-        '`customerCode` with `isAutoRegistered: false`. The code is the one returned when '
-        'that sender was first registered.\n\n## Registered Customer Request Details', 1)
+        REGISTERED_SENDER_NOTE + '## Registered Customer Request Details', 1)
     # paymentMode already exists in the contract; only its description gains UPI
     conv = conv.replace(
         '| paymentMode | Alpha | 04 | M | The following modes that can be used for '
@@ -2093,6 +2280,7 @@ correspondent. The source's own wording is reproduced below.
 
 :::
 
+{tax_id_validation_note()}
 {cur}
 
 ## Related
@@ -2133,6 +2321,7 @@ RHUB's own wording for these rules is reproduced below, unchanged.
 
 :::
 
+{tax_id_validation_note()}
 {ctry}
 
 ## Related
@@ -2951,6 +3140,71 @@ REGISTER = [
      'Sanitisation runs at generation time; unlisted audit pages keep the original values.',
      'Client-facing examples, sanitised.',
      'RESOLVED'),
+    ('R21', 'Customer search API present in the source but commented out',
+     'source PAYOUT/CUSTOMEREGIS contracts; not published',
+     'No marker on any public page. `GET /ewallet/api/v1/customer-registration/all` is '
+     'documented in the source with a full request and response contract: "The customer '
+     'search api is used to search for the registered customer based on the customer id '
+     'or name". Takes `customerId` or `fullName` (either satisfies the requirement), '
+     'scoped by `walletOwnerCode` and `customerTypeCode`, with `offset` and `limit`. The '
+     'response carries `code`, i.e. the customerCode.',
+     'The whole contract sits inside an HTML comment in the source, so availability is '
+     'not established. Publishing it would assert an endpoint RHUB has not confirmed.',
+     'Not published. Needs a sandbox test and a Product answer on whether the endpoint is '
+     'live and supported.',
+     'Nothing added to any client-facing page. An earlier draft of the Identifiers page '
+     'carried a note about it; that note was removed as internal triage that does not '
+     'belong in developer documentation.',
+     'None — internal only.',
+     'OPEN — test on sandbox'),
+    ('R22', 'No published way to recover a lost customerCode',
+     'not documented on any page',
+     'Clients who do not store `customerCode` at registration cannot retrieve it: '
+     '`GET /customer-registration/{code}` requires the code being searched for. This is '
+     'the blocker behind the one-registration-per-sender rollout.',
+     'Resolvable only by publishing a search endpoint (see R21) or by RHUB supplying '
+     'codes on request.',
+     'Not resolvable in documentation alone.',
+     'An Identifiers page carrying this guidance was drafted and then withdrawn: it also '
+     'had to state open items (the senderCode/sendClientCode/walletOwnerCode equivalence, '
+     'the docReferenceNumber length conflict), and RHUB decided against publishing pages '
+     'with unresolved ends. Nothing about identifier recovery is published.',
+     'None. Clients are not told to store the codes, so the problem recurs per client.',
+     'OPEN — depends on R21; page withdrawn 2026-12-04'),
+    ('R19', 'taxIdNumber country list not discoverable; rail scope unstated',
+     'docs/payout/payout.md, docs/validation/currency-validations.md, '
+     'docs/validation/country-validations.md',
+     'No marker. The list of payout countries requiring `taxIdNumber` existed only inside '
+     'the field description, duplicated in the business-receiver and customer-receiver '
+     'blocks: "Required for given payout countries. eg: ID64645YEY5 (ARG, THA, BRA, ECU, '
+     'GTM, HND, KAZ, MEX, PER, CHL, PHL, JPN, URY, COL, CRI, RUS, BLR, PAK)". Neither '
+     'validation page referenced it.',
+     'Discoverability defect found during audit. No source conflict: both occurrences are '
+     'identical and the commented 2-letter variant in the source maps 1:1 onto them.',
+     'The list is reproduced on the Payout page under an anchored heading and '
+     'cross-referenced from both validation pages. Generated from TAX_ID_COUNTRIES in '
+     'tools/generate.py; assert_tax_id_rows() fails the build if the two contract rows '
+     'stop matching TAX_ID_SOURCE_LIST.',
+     'Payout gained "Tax ID number — payout countries"; both validation pages gained a '
+     'note linking to it. Field rows, wording and requirement flags unchanged.',
+     'Client-facing section on Payout plus NOTE on both validation pages.',
+     'RESOLVED (presentation)'),
+    ('R20', 'taxIdNumber rail scope not stated in source',
+     'docs/payout/payout.md',
+     'The `taxIdNumber` description names payout countries but no rail. Comparable '
+     'conditional fields do name one — `receiverMsisdn` reads "In SWIFT RAIL required for '
+     'given payout countries Brazil-BRA, Philippines-PHL, China-CHN, Uganda-UGA, '
+     'Uruguay-URY, Colombia-COL, Mexico-MEX, Hong Kong-HKG, Malaysia-MYS". The two country '
+     'sets differ (18 vs 9) and neither is a subset of the other.',
+     'Not resolvable from the source. Inferring a rail would be an assumption about '
+     'validation behaviour.',
+     'Unresolved. Pending a Product answer on (a) which rail the taxIdNumber list applies '
+     'to and (b) whether the list is exhaustive, given it is phrased inside an "eg:" '
+     'string.',
+     'The absence is reproduced as written and stated plainly in a scope note rather than '
+     'interpreted. No rail asserted.',
+     'Client-facing NOTE on Payout stating the source does not say which rail applies.',
+     'OPEN — awaiting RHUB'),
     ('R14', 'Internal migration and audit warnings',
      'docs/appendix/*, tools/, COMPLETENESS_REPORT.md',
      'Audit trail wording: coverage tables, publication status, commented-source accounting.',
@@ -3682,6 +3936,39 @@ def build_api_index():
 # main
 # --------------------------------------------------------------------------
 
+SIDEBAR_METHOD_MAP = os.path.join(PORTAL, 'src', 'data', 'apiMethods.json')
+
+
+def write_sidebar_method_map():
+    """Write docId -> HTTP method for the sidebar badges.
+
+    The sidebar is hand-maintained in sidebars.js, and Docusaurus does not give
+    a sidebar item its page's frontmatter. Rather than duplicate 58 methods into
+    sidebars.js by hand, where they would drift away from the contract, the
+    badge data is generated here from the same pages and read by the swizzled
+    sidebar component. Methods come from the pages' endpoint blocks; none is
+    inferred, and a page without one simply gets no badge.
+    """
+    methods = {}
+    for relpath in PAGES:
+        if relpath in HIDDEN_FROM_PUBLIC_NAV:
+            continue
+        text = open(os.path.join(DOCS, relpath)).read()
+        head = text.split('---', 2)
+        if len(head) < 3:
+            continue
+        found = re.search(r'^api_method: "([A-Z]+)"$', head[1], re.M)
+        if not found:
+            continue
+        doc_id = re.sub(r'\.mdx?$', '', relpath)
+        methods[doc_id] = found.group(1)
+    os.makedirs(os.path.dirname(SIDEBAR_METHOD_MAP), exist_ok=True)
+    with open(SIDEBAR_METHOD_MAP, 'w') as fh:
+        json.dump(dict(sorted(methods.items())), fh, indent=2, sort_keys=True)
+        fh.write('\n')
+    print('sidebar method badges: %d' % len(methods))
+
+
 def main():
     if os.path.isdir(DOCS):
         shutil.rmtree(DOCS)
@@ -3711,6 +3998,8 @@ def main():
     build_review_register()
     build_api_index()
     build_source_notes(master_rows, wpt_rows, tpl_rows)
+
+    write_sidebar_method_map()
 
     covered = {m[0] for m in MANIFEST}
     supplemental = sorted(covered - set(FILES))

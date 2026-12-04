@@ -2,6 +2,11 @@
 title: "Source of Fund"
 sidebar_label: "Source of Fund"
 description: "RHUB Source of Fund master API."
+api_kind: "reference"
+api_method: "GET"
+api_path: "/ewallet/api/v1/getSourceOfFund/RHUB/{transactionType}/{countryCode}"
+api_env_sandbox: "https://sandbox-client.remittanceshub.com:8130/ewallet/api/v1/getSourceOfFund/RHUB/{transactionType}/{countryCode}"
+api_env_production: "https://prod-api.remittanceshub.com:9091/ewallet/api/v1/getSourceOfFund/RHUB/{transactionType}/{countryCode}"
 ---
 
 # Source of Fund

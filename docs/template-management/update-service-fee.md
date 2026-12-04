@@ -3,6 +3,11 @@ title: "Update Service Fee"
 sidebar_label: "Update Service Fee"
 description: "RHUB Template Management — Update Service Fee API."
 unlisted: true
+api_kind: "reference"
+api_method: "POST"
+api_path: "/ewallet/api/v1/senderClientfeeTemplate"
+api_env_sandbox: "https://sandbox-client.remittanceshub.com:8130/ewallet/api/v1/senderClientfeeTemplate"
+api_env_production: "https://prod-api.remittanceshub.com:9091/ewallet/api/v1/senderClientfeeTemplate"
 ---
 
 # Update Service Fee

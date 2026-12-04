@@ -2,6 +2,11 @@
 title: "VA request status"
 sidebar_label: "VA request status"
 description: "RHUB Virtual Account — VA request status."
+api_kind: "reference"
+api_method: "GET"
+api_path: "/ewallet/api/v1/collectionBank/individual/virtualAccount/customer/all"
+api_env_sandbox: "https://sandbox-client.remittanceshub.com:8130/ewallet/api/v1/collectionBank/individual/virtualAccount/customer/all"
+api_env_production: "https://prod-api.remittanceshub.com:9091/ewallet/api/v1/collectionBank/individual/virtualAccount/customer/all"
 ---
 
 # VA request status

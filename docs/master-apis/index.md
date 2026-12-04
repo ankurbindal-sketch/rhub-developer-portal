@@ -4,6 +4,8 @@ title: "Master / reference APIs"
 sidebar_label: "Overview"
 slug: "/master-apis"
 description: "Inventory of the RHUB master / reference APIs."
+api_kind: "guide"
+api_wide: true
 ---
 
 # Master / reference APIs

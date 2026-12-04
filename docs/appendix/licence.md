@@ -2,6 +2,7 @@
 title: "Licence"
 sidebar_label: "Licence"
 description: "RemittancesHub licence statement."
+api_kind: "guide"
 ---
 
 # Licence

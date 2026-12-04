@@ -2,6 +2,8 @@
 title: "Currency validations (LOCAL rail)"
 sidebar_label: "Currency validations"
 description: "Currency- and correspondent-specific conditional field requirements for RHUB payouts."
+api_kind: "guide"
+api_wide: true
 ---
 
 # Currency validations (LOCAL rail)
@@ -12,6 +14,19 @@ These tables state, per currency and rail, which [Payout](/docs/payout/payout) f
 correspondent requires. They qualify **Conditional** fields only — the source is explicit
 that fields marked Mandatory in the Payout API must always be supplied regardless of
 correspondent. The source's own wording is reproduced below.
+
+:::
+
+:::note[Tax ID number is specified on the Payout page, not here]
+
+These tables qualify conditional fields per currency or country. The `taxIdNumber`
+requirement is not among them — the Payout contract states it separately, as *"Required
+for given payout countries"*, and names the countries in the field description:
+
+`ARG`, `THA`, `BRA`, `ECU`, `GTM`, `HND`, `KAZ`, `MEX`, `PER`, `CHL`, `PHL`, `JPN`, `URY`, `COL`, `CRI`, `RUS`, `BLR`, `PAK`
+
+The full list, with the source's wording and its relationship to `receiverIdType`, is on
+the [Payout page](/docs/payout/payout#tax-id-countries).
 
 :::
 

@@ -3,6 +3,7 @@ title: "Review resolution register"
 sidebar_label: "Review resolution register"
 description: "Internal record of REVIEW REQUIRED issues and their dispositions."
 unlisted: true
+api_kind: "guide"
 ---
 
 # Review resolution register
@@ -30,6 +31,10 @@ Baseline audit: 175 occurrences, 14 unique issues, 12 on client-facing pages.
 | R15 | Authentication request example sent `scope` | **RESOLVED** |
 | R16 | Legacy HTTP/application error page in the client journey | **HIDDEN/LEGACY** |
 | R17 | Example payload data | **RESOLVED** |
+| R21 | Customer search API present in the source but commented out | **OPEN — test on sandbox** |
+| R22 | No published way to recover a lost customerCode | **OPEN — depends on R21; page withdrawn 2026-12-04** |
+| R19 | taxIdNumber country list not discoverable; rail scope unstated | **RESOLVED (presentation)** |
+| R20 | taxIdNumber rail scope not stated in source | **OPEN — awaiting RHUB** |
 | R14 | Internal migration and audit warnings | **INTERNAL** |
 
 ## R1 — Access token transport
@@ -253,6 +258,58 @@ Baseline audit: 175 occurrences, 14 unique issues, 12 on client-facing pages.
 | Documentation change | Sanitisation runs at generation time; unlisted audit pages keep the original values. |
 | Final public treatment | Client-facing examples, sanitised. |
 
+## R21 — Customer search API present in the source but commented out
+
+**Status:** OPEN — test on sandbox
+
+| | |
+|---|---|
+| Original page(s) | source PAYOUT/CUSTOMEREGIS contracts; not published |
+| Original wording | No marker on any public page. `GET /ewallet/api/v1/customer-registration/all` is documented in the source with a full request and response contract: "The customer search api is used to search for the registered customer based on the customer id or name". Takes `customerId` or `fullName` (either satisfies the requirement), scoped by `walletOwnerCode` and `customerTypeCode`, with `offset` and `limit`. The response carries `code`, i.e. the customerCode. |
+| Evidence / decision | The whole contract sits inside an HTML comment in the source, so availability is not established. Publishing it would assert an endpoint RHUB has not confirmed. |
+| Resolution | Not published. Needs a sandbox test and a Product answer on whether the endpoint is live and supported. |
+| Documentation change | Nothing added to any client-facing page. An earlier draft of the Identifiers page carried a note about it; that note was removed as internal triage that does not belong in developer documentation. |
+| Final public treatment | None — internal only. |
+
+## R22 — No published way to recover a lost customerCode
+
+**Status:** OPEN — depends on R21; page withdrawn 2026-12-04
+
+| | |
+|---|---|
+| Original page(s) | not documented on any page |
+| Original wording | Clients who do not store `customerCode` at registration cannot retrieve it: `GET /customer-registration/{code}` requires the code being searched for. This is the blocker behind the one-registration-per-sender rollout. |
+| Evidence / decision | Resolvable only by publishing a search endpoint (see R21) or by RHUB supplying codes on request. |
+| Resolution | Not resolvable in documentation alone. |
+| Documentation change | An Identifiers page carrying this guidance was drafted and then withdrawn: it also had to state open items (the senderCode/sendClientCode/walletOwnerCode equivalence, the docReferenceNumber length conflict), and RHUB decided against publishing pages with unresolved ends. Nothing about identifier recovery is published. |
+| Final public treatment | None. Clients are not told to store the codes, so the problem recurs per client. |
+
+## R19 — taxIdNumber country list not discoverable; rail scope unstated
+
+**Status:** RESOLVED (presentation)
+
+| | |
+|---|---|
+| Original page(s) | docs/payout/payout.md, docs/validation/currency-validations.md, docs/validation/country-validations.md |
+| Original wording | No marker. The list of payout countries requiring `taxIdNumber` existed only inside the field description, duplicated in the business-receiver and customer-receiver blocks: "Required for given payout countries. eg: ID64645YEY5 (ARG, THA, BRA, ECU, GTM, HND, KAZ, MEX, PER, CHL, PHL, JPN, URY, COL, CRI, RUS, BLR, PAK)". Neither validation page referenced it. |
+| Evidence / decision | Discoverability defect found during audit. No source conflict: both occurrences are identical and the commented 2-letter variant in the source maps 1:1 onto them. |
+| Resolution | The list is reproduced on the Payout page under an anchored heading and cross-referenced from both validation pages. Generated from TAX_ID_COUNTRIES in tools/generate.py; assert_tax_id_rows() fails the build if the two contract rows stop matching TAX_ID_SOURCE_LIST. |
+| Documentation change | Payout gained "Tax ID number — payout countries"; both validation pages gained a note linking to it. Field rows, wording and requirement flags unchanged. |
+| Final public treatment | Client-facing section on Payout plus NOTE on both validation pages. |
+
+## R20 — taxIdNumber rail scope not stated in source
+
+**Status:** OPEN — awaiting RHUB
+
+| | |
+|---|---|
+| Original page(s) | docs/payout/payout.md |
+| Original wording | The `taxIdNumber` description names payout countries but no rail. Comparable conditional fields do name one — `receiverMsisdn` reads "In SWIFT RAIL required for given payout countries Brazil-BRA, Philippines-PHL, China-CHN, Uganda-UGA, Uruguay-URY, Colombia-COL, Mexico-MEX, Hong Kong-HKG, Malaysia-MYS". The two country sets differ (18 vs 9) and neither is a subset of the other. |
+| Evidence / decision | Not resolvable from the source. Inferring a rail would be an assumption about validation behaviour. |
+| Resolution | Unresolved. Pending a Product answer on (a) which rail the taxIdNumber list applies to and (b) whether the list is exhaustive, given it is phrased inside an "eg:" string. |
+| Documentation change | The absence is reproduced as written and stated plainly in a scope note rather than interpreted. No rail asserted. |
+| Final public treatment | Client-facing NOTE on Payout stating the source does not say which rail applies. |
+
 ## R14 — Internal migration and audit warnings
 
 **Status:** INTERNAL
@@ -282,3 +339,5 @@ Supplied by RHUB team on 2026-08-17 and stored in `source/RHUB_INTEGRATION_GUIDA
 | D8 | HTTP status codes and RHUB resultCode values are separate namespaces. The same numeral may appear in both; that is not a conflict. resultCode is an error category, not a unique key per validation condition; resultDescription carries the specific reason. | R7 |
 | D9 | RHUB is not publishing a formal transaction-status transition lifecycle in Developer Portal 1.0. Status values and meanings are documented; transitions, timing and terminality are deliberately out of scope. | R8 |
 | D10 | The original bank and wallet payout flow images are unavailable and will not be reconstructed. New Developer Portal visuals may be created only for flows established by authoritative material, and must not be presented as the missing originals. | R9 |
+| D13 | The sender block is always complete. Every field in the sender Req Param tables is sent on every payout, for `sender.customer` and `sender.business` alike, whether `isAutoRegistered` is true or false. `isAutoRegistered` does not change which fields are sent: with true the sender is registered on the fly from that block; with false the same block is sent again and `customerCode` identifies the sender RHUB already holds, with `declaration` also false. The contract's "Registered Customer Request" table lists only `isAutoRegistered`, `declaration` and `customerCode`, and its wording "Instead of providing complete sender details again, only a few key reference parameters are required" does not describe current behaviour. | Registered Customer Request section of PAYOUT-Api.md |
+| D14 | `requestDate` is `dd-mm-yyyy`, as the Payout field table states. RHUB has confirmed this against a sample payload circulated in yyyy-mm-dd form; the contract and the documented examples are correct and are left unchanged. | requestDate format query raised during client integration |
