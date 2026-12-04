@@ -3,6 +3,11 @@ title: "Customer-Inquiry API"
 sidebar_label: "Customer-Inquiry API"
 description: "RHUB Customer-Inquiry API (source page not linked in the live documentation sidebar)."
 unlisted: true
+api_kind: "reference"
+api_method: "GET"
+api_path: "/ewallet/api/v1/customer-registration/{parameter}?{sortBy}&{sort}&{offset}&{limit}"
+api_env_sandbox: "https://sandbox-client.remittanceshub.com:8130/ewallet/api/v1/customer-registration/{parameter}?{sortBy}&{sort}&{offset}&{limit}"
+api_env_production: "https://prod-api.remittanceshub.com:9091/ewallet/api/v1/customer-registration/{parameter}?{sortBy}&{sort}&{offset}&{limit}"
 ---
 
 # Customer-Inquiry API

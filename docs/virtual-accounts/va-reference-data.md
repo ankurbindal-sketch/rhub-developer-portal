@@ -2,6 +2,7 @@
 title: "VA reference data"
 sidebar_label: "VA reference data"
 description: "RHUB Virtual Account — VA reference data."
+api_kind: "guide"
 ---
 
 # VA reference data

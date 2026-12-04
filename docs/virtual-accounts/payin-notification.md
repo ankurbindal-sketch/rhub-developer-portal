@@ -2,6 +2,11 @@
 title: "Payin Notification"
 sidebar_label: "Payin Notification"
 description: "RHUB Payin Notification API — retrieve partner wallet transaction records for a date range and customer."
+api_kind: "reference"
+api_method: "GET"
+api_path: "/ewallet/api/v1/miniStatement/partnerStatement"
+api_env_sandbox: "https://sandbox-client.remittanceshub.com:8130/ewallet/api/v1/miniStatement/partnerStatement"
+api_env_production: "https://prod-api.remittanceshub.com:9091/ewallet/api/v1/miniStatement/partnerStatement"
 ---
 
 # Payin Notification

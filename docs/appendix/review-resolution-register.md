@@ -3,6 +3,7 @@ title: "Review resolution register"
 sidebar_label: "Review resolution register"
 description: "Internal record of REVIEW REQUIRED issues and their dispositions."
 unlisted: true
+api_kind: "guide"
 ---
 
 # Review resolution register

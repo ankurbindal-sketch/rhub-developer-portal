@@ -2,6 +2,11 @@
 title: "Document Upload"
 sidebar_label: "Document Upload"
 description: "RHUB Document Upload API — KYC/KYB and invoice documentation for payout."
+api_kind: "reference"
+api_method: "POST"
+api_path: "/ewallet/api/v1/documentUpload/upload/customer"
+api_env_sandbox: "https://sandbox-client.remittanceshub.com:8130/ewallet/api/v1/documentUpload/upload/customer"
+api_env_production: "https://prod-api.remittanceshub.com:9091/ewallet/api/v1/documentUpload/upload/customer"
 ---
 
 # Document Upload

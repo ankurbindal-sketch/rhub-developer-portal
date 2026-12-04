@@ -3,6 +3,11 @@ title: "Authentication"
 sidebar_label: "Authentication"
 slug: "/authentication/authentication"
 description: "RHUB Login (Authentication) API — obtain an access token."
+api_kind: "reference"
+api_method: "POST"
+api_path: "/ewallet/oauth/token"
+api_env_sandbox: "https://sandbox-client.remittanceshub.com:8130/ewallet/oauth/token"
+api_env_production: "https://prod-api.remittanceshub.com:9091/ewallet/oauth/token"
 ---
 
 # Authentication

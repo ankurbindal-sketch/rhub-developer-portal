@@ -4,6 +4,7 @@ title: "Virtual Accounts"
 sidebar_label: "Overview"
 slug: "/virtual-accounts"
 description: "Virtual Account onboarding: currencies, documents, customer registration, request status and approval."
+api_kind: "guide"
 ---
 
 # Virtual Accounts

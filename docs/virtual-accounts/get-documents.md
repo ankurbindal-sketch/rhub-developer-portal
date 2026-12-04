@@ -2,6 +2,11 @@
 title: "Get uploaded VA documents"
 sidebar_label: "Get uploaded documents"
 description: "RHUB Virtual Account — Get uploaded VA documents."
+api_kind: "reference"
+api_method: "GET"
+api_path: "/ewallet/api/v1/documentUpload/virtualDocument/{walletOwnerCode}"
+api_env_sandbox: "https://sandbox-client.remittanceshub.com:8130/ewallet/api/v1/documentUpload/virtualDocument/{walletOwnerCode}"
+api_env_production: "https://prod-api.remittanceshub.com:9091/ewallet/api/v1/documentUpload/virtualDocument/{walletOwnerCode}"
 ---
 
 # Get uploaded VA documents

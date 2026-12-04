@@ -3,6 +3,9 @@ title: "Final Quotation API"
 sidebar_label: "Final Quotation API"
 description: "RHUB Final Quotation API (source page not linked in the live documentation sidebar)."
 unlisted: true
+api_kind: "reference"
+api_method: "POST"
+api_path: "https://sandbox-client.remittanceshub.com:8030/ewallet/api/v1/fxratequotation"
 ---
 
 # Final Quotation API

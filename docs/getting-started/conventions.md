@@ -2,6 +2,7 @@
 title: "How to read this reference"
 sidebar_label: "How to read this reference"
 description: "How to read the RHUB API reference: environments, authorisation, requirement flags, field tables and examples."
+api_kind: "guide"
 ---
 
 # How to read this reference

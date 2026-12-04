@@ -3,6 +3,9 @@ title: "Login (Authentication) API"
 sidebar_label: "Login (Authentication) API"
 description: "RHUB Login (Authentication) API (source page not linked in the live documentation sidebar)."
 unlisted: true
+api_kind: "reference"
+api_method: "POST"
+api_path: "https://sandbox-client.remittanceshub.com:8030/ewallet/oauth/token"
 ---
 
 # Login (Authentication) API

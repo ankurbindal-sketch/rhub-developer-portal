@@ -2,6 +2,7 @@
 title: "Integration flow"
 sidebar_label: "Integration flow"
 description: "The RHUB integration sequence: authenticate, quote, prepare documents and customer, then pay out."
+api_kind: "guide"
 ---
 
 # Integration flow

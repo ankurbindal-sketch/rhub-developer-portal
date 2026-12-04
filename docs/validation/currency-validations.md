@@ -2,6 +2,8 @@
 title: "Currency validations (LOCAL rail)"
 sidebar_label: "Currency validations"
 description: "Currency- and correspondent-specific conditional field requirements for RHUB payouts."
+api_kind: "guide"
+api_wide: true
 ---
 
 # Currency validations (LOCAL rail)
