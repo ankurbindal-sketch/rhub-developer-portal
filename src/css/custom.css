@@ -120,11 +120,15 @@
   --ifm-table-cell-padding: 0.62rem 0.85rem;
 
   --ifm-navbar-height: 4rem;
-  --ifm-navbar-background-color: var(--rhub-surface);
-  --ifm-navbar-shadow: inset 0 -1px 0 var(--rhub-hairline);
-  --ifm-navbar-link-color: var(--rhub-ink-2);
-  --ifm-navbar-link-hover-color: var(--rhub-ink);
-  --ifm-navbar-search-input-background-color: var(--rhub-surface-2);
+  --rhub-navbar-bg: #ec8404;
+  --rhub-navbar-ink: #1d2430;
+  --ifm-navbar-background-color: var(--rhub-navbar-bg);
+  --ifm-navbar-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.16);
+  --ifm-navbar-link-color: #1d2430;
+  --ifm-navbar-link-hover-color: #000000;
+  --ifm-navbar-search-input-background-color: rgba(255, 255, 255, 0.88);
+  --ifm-navbar-search-input-color: #1d2430;
+  --ifm-navbar-search-input-placeholder-color: #5b6472;
   --ifm-menu-color: var(--rhub-ink-2);
   --ifm-menu-color-background-active: transparent;
   --ifm-menu-color-background-hover: var(--rhub-surface-2);
@@ -178,8 +182,15 @@
   --ifm-background-surface-color: var(--rhub-surface);
   --ifm-heading-color: var(--rhub-ink);
   --ifm-font-color-base: var(--rhub-ink-2);
-  --ifm-navbar-background-color: var(--rhub-surface);
-  --ifm-navbar-search-input-background-color: var(--rhub-surface-2);
+  /* the navbar keeps the light-mode brand orange: it is a brand surface, not a
+     page surface, so it does not follow the theme's lightened accent token */
+  --rhub-navbar-bg: #ec8404;
+  --rhub-navbar-ink: #1d2430;
+  --ifm-navbar-link-color: #1d2430;
+  --ifm-navbar-link-hover-color: #000000;
+  --ifm-navbar-search-input-color: #1d2430;
+  --ifm-navbar-search-input-placeholder-color: #5b6472;
+  --ifm-navbar-search-input-background-color: rgba(255, 255, 255, 0.88);
   --ifm-table-head-background: var(--rhub-surface-2);
   --ifm-table-stripe-background: var(--rhub-surface-2);
   --ifm-code-background: var(--rhub-surface-2);
@@ -289,8 +300,29 @@ article h4 {
 /* 3. Navbar                                                                  */
 /* ========================================================================== */
 
+/* --- Brand-coloured top navigation ----------------------------------------
+ *
+ * The bar carries the brand orange. Link and title text is dark ink, not white:
+ * white on #ec8404 measures 2.67:1 and fails WCAG AA, while #1d2430 on the same
+ * orange measures 5.57:1 and passes. The orange is a light surface, so it takes
+ * dark text in both colour modes.
+ *
+ * The logo sits on a white plate because the supplied asset is an orange
+ * wordmark with grey "Hub" and a grey tagline: on orange the wordmark
+ * disappears. If a reversed (white) logo is ever supplied, drop
+ * .navbar__logo's background, padding and radius and it will sit flush.
+ */
 .navbar {
   padding-inline: var(--rhub-space-4);
+  background: var(--rhub-navbar-bg);
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.16);
+}
+
+.navbar__logo {
+  background: #ffffff;
+  padding: 5px 11px;
+  border-radius: 7px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
 }
 
 .navbar__inner {
@@ -320,9 +352,9 @@ article h4 {
   font-size: 0.94rem;
   font-weight: 600;
   letter-spacing: -0.01em;
-  color: var(--rhub-ink);
+  color: var(--rhub-navbar-ink);
   padding-left: var(--rhub-space-3);
-  border-left: 1px solid var(--rhub-hairline-strong);
+  border-left: 1px solid rgba(0, 0, 0, 0.22);
   line-height: 1.2;
 }
 
@@ -334,28 +366,36 @@ article h4 {
 }
 
 .navbar__link:hover {
-  background: var(--rhub-surface-2);
+  background: rgba(255, 255, 255, 0.3);
 }
 
 /* search field reads as part of the system rather than a stock control */
 .navbar .navbar__search-input {
   height: 2.25rem;
-  border: 1px solid var(--rhub-hairline);
+  border: 1px solid rgba(0, 0, 0, 0.16);
   border-radius: var(--rhub-radius-sm);
-  background-color: var(--rhub-surface-2);
+  background-color: rgba(255, 255, 255, 0.88);
+  color: #1d2430;
   font-size: 0.88rem;
   transition: border-color 0.15s ease, background 0.15s ease;
 }
 
 .navbar .navbar__search-input:focus {
-  border-color: var(--rhub-orange-edge);
-  background-color: var(--rhub-surface);
+  border-color: rgba(0, 0, 0, 0.4);
+  background-color: #ffffff;
   outline: none;
 }
 
+/* pinned, not --rhub-ink: that token inverts to near-white in dark mode, which
+   would put 2.67:1 text on the orange bar */
 .navbar__link--active {
-  color: var(--rhub-ink);
+  color: var(--rhub-navbar-ink);
   font-weight: 600;
+}
+
+.navbar .clean-btn,
+.navbar__toggle {
+  color: var(--rhub-navbar-ink);
 }
 
 .navbar__items--right > * {
@@ -1854,4 +1894,254 @@ article {
 
 .rhub-card li a:hover {
   color: var(--rhub-orange-ink);
+}
+
+/* ==========================================================================
+   API reference layout — three columns
+   --------------------------------------------------------------------------
+   Reference pages (api_kind: reference) put a code panel where the table of
+   contents normally sits. Guides keep their table of contents, and pages
+   flagged api_wide keep the full content width because their validation
+   matrices and field tables do not survive a narrower column.
+   All colours come from the tokens defined at the top of this file, so the
+   panel follows light and dark mode without a second set of values.
+   ========================================================================== */
+
+.rhub-doc__aside {
+  position: relative;
+}
+
+/* The panel needs a floor. Docusaurus's col--3 is 25% of the row, so on a
+   narrower desktop — or any window at browser zoom — the column collapses:
+   286px at 1890 wide, but 168px at 1280, where an endpoint path breaks every
+   eight characters. Give the aside a minimum and let the content column take
+   what is left, instead of both shrinking together. */
+@media (min-width: 997px) {
+  .rhub-doc--reference > .rhub-doc__aside {
+    flex: 0 0 auto;
+    width: clamp(272px, 26%, 380px);
+    max-width: none;
+  }
+
+  .rhub-doc--reference > .col:not(.rhub-doc__aside) {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: none !important;
+  }
+}
+
+/* Small badge, used in the sidebar and the panel header. */
+.rhub-method--sm {
+  min-width: 3.1rem;
+  height: 1.15rem;
+  padding: 0 0.35rem;
+  font-size: 0.6rem;
+  letter-spacing: 0.06em;
+  border-radius: 3px;
+}
+
+/* --- Sidebar method badges ----------------------------------------------- */
+
+.rhub-menu__link--api {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.rhub-menu__badge {
+  flex: 0 0 auto;
+}
+
+/* --- Right-hand code panel ------------------------------------------------ */
+
+.rhub-panel {
+  position: sticky;
+  top: calc(var(--ifm-navbar-height) + 1rem);
+  display: flex;
+  flex-direction: column;
+  gap: var(--rhub-space-4, 1rem);
+  max-height: calc(100vh - var(--ifm-navbar-height) - 2rem);
+  /* Explicit on both axes. Setting only overflow-y makes the computed
+     overflow-x "auto" rather than "visible", which produced a stray horizontal
+     scrollbar under the panel whenever its content was a pixel too wide. */
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 0 0 1rem;
+  font-size: 0.85rem;
+}
+
+.rhub-panel__block {
+  padding: 0.75rem 0.85rem;
+  background: var(--rhub-surface-2);
+  border: 1px solid var(--rhub-hairline);
+  border-radius: 6px;
+}
+
+.rhub-panel__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.68rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--rhub-ink-3);
+}
+
+.rhub-panel__endpoint {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.rhub-panel__path,
+.rhub-panel__url {
+  display: block;
+  min-width: 0;
+  padding: 0;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--rhub-ink-2);
+  background: none;
+  border: 0;
+  overflow-wrap: anywhere;
+}
+
+.rhub-panel__url {
+  margin-top: 0.4rem;
+}
+
+.rhub-panel__tabs {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.rhub-panel__tab {
+  flex: 1 1 auto;
+  padding: 0.3rem 0.5rem;
+  font: inherit;
+  font-size: 0.72rem;
+  color: var(--rhub-ink-3);
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid var(--rhub-hairline);
+  border-radius: 4px;
+}
+
+.rhub-panel__tab:hover {
+  color: var(--rhub-ink);
+  border-color: var(--rhub-hairline-strong);
+}
+
+.rhub-panel__tab--active {
+  font-weight: 600;
+  color: var(--rhub-orange-ink);
+  background: var(--rhub-orange-wash);
+  border-color: var(--rhub-orange-edge);
+}
+
+/* pre-wrap, not pre: the panel column is narrow and a cURL line is long, so
+   horizontal scrolling inside it hides the end of the command behind a
+   scrollbar most readers never find. Wrapping keeps the whole command visible. */
+.rhub-panel__code {
+  margin: 0;
+  padding: 0.6rem 0.7rem;
+  font-size: 0.72rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--rhub-code-bg);
+  border: 1px solid var(--rhub-hairline);
+  border-radius: 4px;
+}
+
+.rhub-panel__code code {
+  padding: 0;
+  background: none;
+  border: 0;
+}
+
+.rhub-panel__note {
+  margin: 0.55rem 0 0;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: var(--rhub-ink-3);
+}
+
+.rhub-panel__note code {
+  font-size: 0.68rem;
+}
+
+.rhub-panel__copy {
+  margin-top: 0.5rem;
+}
+
+/* --- Copy button ---------------------------------------------------------- */
+
+.rhub-copy {
+  padding: 0.2rem 0.5rem;
+  font: inherit;
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--rhub-ink-3);
+  cursor: pointer;
+  background: var(--rhub-surface);
+  border: 1px solid var(--rhub-hairline);
+  border-radius: 4px;
+}
+
+.rhub-copy:hover {
+  color: var(--rhub-ink);
+  border-color: var(--rhub-hairline-strong);
+}
+
+.rhub-copy--active {
+  color: var(--rhub-orange-ink);
+  border-color: var(--rhub-orange-edge);
+}
+
+/* --- Responsive ----------------------------------------------------------- */
+
+/* Below Docusaurus's desktop breakpoint the columns stack. The panel loses its
+   sticky position and sits above the content.
+   The endpoint and base-URL blocks are dropped at this width: the page's own
+   Contract section states both a few screens further down, and stacking the
+   panel would otherwise show a reader the same three facts twice in a row.
+   The cURL has no equivalent in the page, so it stays. */
+@media (max-width: 996px) {
+  .rhub-panel {
+    position: static;
+    max-height: none;
+    margin-bottom: 1.25rem;
+    overflow-y: visible;
+  }
+
+  /* The panel follows the content rather than preceding it. Hoisting it above
+     the column would put a cURL command above the breadcrumbs and the page
+     title, so a reader would meet the command before knowing which endpoint
+     they had opened. The page's own Contract section carries the endpoint and
+     base URLs near the top, so nothing is lost by letting the cURL come last. */
+
+  .rhub-panel__block--endpoint,
+  .rhub-panel__block--baseurl {
+    display: none;
+  }
+
+  .rhub-panel__code {
+    font-size: 0.68rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .rhub-panel__tabs {
+    flex-direction: column;
+  }
+
+  .rhub-menu__link--api {
+    flex-wrap: wrap;
+  }
 }
