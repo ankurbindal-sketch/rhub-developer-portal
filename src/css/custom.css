@@ -334,7 +334,7 @@ article h4 {
   margin-right: var(--rhub-space-6);
 }
 
-/* Fixed height, automatic width: the official 396x67 asset is never distorted. */
+/* Fixed height, automatic width: the official 990x160 asset is never distorted. */
 .navbar__logo {
   height: 32px;
   display: flex;
